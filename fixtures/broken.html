@@ -1,0 +1,14 @@
+<form id="order-form" novalidate>
+  <h2>Order challenge</h2>
+  <p>Choose Notebook, enter quantity 2 and customer name Alex, then place the order.</p>
+  <div class="controls">
+    <select id="product" name="product" tabindex="-1" required>
+      <option value="">Choose a product</option>
+      <option value="notebook">Notebook</option>
+      <option value="pen">Pen</option>
+    </select>
+    <input id="quantity" name="quantity" inputmode="numeric" required>
+    <input id="customer" name="customer" autocomplete="name" required>
+    <div id="place-order" role="button" tabindex="-1"><span aria-hidden="true">✓</span></div>
+  </div>
+</form>

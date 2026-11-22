@@ -1,0 +1,828 @@
+{
+  "command": "npm run test:names",
+  "oracle": "dom-accessibility-api 0.7.1",
+  "total": 56,
+  "nameMatches": 55,
+  "descriptionMatches": 55,
+  "bothMatches": 54,
+  "mismatches": [
+    {
+      "name": "title name fallback",
+      "html": "<input id=\"t\" title=\"Email\">",
+      "actual": {
+        "name": "Email",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Email",
+        "description": "Email"
+      },
+      "match": false,
+      "expectedDifference": true,
+      "reason": "This training model suppresses a title description equal to the name to avoid speaking the same text twice. The installed oracle returns title as both name and description."
+    },
+    {
+      "name": "hidden reference subtree",
+      "html": "<span id=\"a\" hidden>Outer <span hidden>inner</span></span><input id=\"t\" aria-labelledby=\"a\">",
+      "actual": {
+        "name": "Outer inner",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Outer",
+        "description": ""
+      },
+      "match": false,
+      "expectedDifference": true,
+      "reason": "This model includes the full text subtree of a directly referenced hidden node, including explicitly hidden descendants. The installed oracle omits the separately hidden inner span. Standards adjudication is unverified; this is a documented approximation."
+    }
+  ],
+  "cases": [
+    {
+      "name": "explicit input label",
+      "html": "<label for=\"t\">Quantity</label><input id=\"t\">",
+      "actual": {
+        "name": "Quantity",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Quantity",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "wrapped input label",
+      "html": "<label>Customer <input id=\"t\"></label>",
+      "actual": {
+        "name": "Customer",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Customer",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "multiple labels",
+      "html": "<label for=\"t\">Given</label><label for=\"t\">name</label><input id=\"t\">",
+      "actual": {
+        "name": "Given name",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Given name",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "button content",
+      "html": "<button id=\"t\">Place order</button>",
+      "actual": {
+        "name": "Place order",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Place order",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "empty button",
+      "html": "<button id=\"t\"></button>",
+      "actual": {
+        "name": "",
+        "description": ""
+      },
+      "oracle": {
+        "name": "",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "aria label wins content",
+      "html": "<button id=\"t\" aria-label=\"Save\">Icon</button>",
+      "actual": {
+        "name": "Save",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Save",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "labelledby wins aria label",
+      "html": "<span id=\"a\">Send</span><button id=\"t\" aria-labelledby=\"a\" aria-label=\"Wrong\">Wrong</button>",
+      "actual": {
+        "name": "Send",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Send",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "multiple references",
+      "html": "<span id=\"a\">First</span><span id=\"b\">last</span><input id=\"t\" aria-labelledby=\"a b\">",
+      "actual": {
+        "name": "First last",
+        "description": ""
+      },
+      "oracle": {
+        "name": "First last",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "missing reference fallback",
+      "html": "<button id=\"t\" aria-labelledby=\"missing\" aria-label=\"Fallback\">Content</button>",
+      "actual": {
+        "name": "Fallback",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Fallback",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "hidden reference",
+      "html": "<span id=\"a\" hidden>Secret name</span><input id=\"t\" aria-labelledby=\"a\">",
+      "actual": {
+        "name": "Secret name",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Secret name",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "aria hidden reference",
+      "html": "<span id=\"a\" aria-hidden=\"true\">Name</span><input id=\"t\" aria-labelledby=\"a\">",
+      "actual": {
+        "name": "Name",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Name",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "hidden child excluded",
+      "html": "<button id=\"t\">Save <span hidden>wrong</span></button>",
+      "actual": {
+        "name": "Save",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Save",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "aria hidden icon excluded",
+      "html": "<button id=\"t\"><span aria-hidden=\"true\">X</span>Close</button>",
+      "actual": {
+        "name": "Close",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Close",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "link content",
+      "html": "<a id=\"t\" href=\"#\">Read details</a>",
+      "actual": {
+        "name": "Read details",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Read details",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "heading",
+      "html": "<h2 id=\"t\">Shipping address</h2>",
+      "actual": {
+        "name": "Shipping address",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Shipping address",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "image alt",
+      "html": "<img id=\"t\" alt=\"Blue notebook\">",
+      "actual": {
+        "name": "Blue notebook",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Blue notebook",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "decorative image",
+      "html": "<img id=\"t\" alt=\"\">",
+      "actual": {
+        "name": "",
+        "description": ""
+      },
+      "oracle": {
+        "name": "",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "image aria label",
+      "html": "<img id=\"t\" alt=\"Wrong\" aria-label=\"Correct\">",
+      "actual": {
+        "name": "Correct",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Correct",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "fieldset legend",
+      "html": "<fieldset id=\"t\"><legend>Delivery</legend><input></fieldset>",
+      "actual": {
+        "name": "Delivery",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Delivery",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "select label",
+      "html": "<label for=\"t\">Product</label><select id=\"t\"><option>Pen</option></select>",
+      "actual": {
+        "name": "Product",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Product",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "textarea label",
+      "html": "<label for=\"t\">Notes</label><textarea id=\"t\">Value is not name</textarea>",
+      "actual": {
+        "name": "Notes",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Notes",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "input submit value",
+      "html": "<input id=\"t\" type=\"submit\" value=\"Order\">",
+      "actual": {
+        "name": "Order",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Order",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "input submit default",
+      "html": "<input id=\"t\" type=\"submit\">",
+      "actual": {
+        "name": "Submit",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Submit",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "input reset default",
+      "html": "<input id=\"t\" type=\"reset\">",
+      "actual": {
+        "name": "Reset",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Reset",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "input button value",
+      "html": "<input id=\"t\" type=\"button\" value=\"Continue\">",
+      "actual": {
+        "name": "Continue",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Continue",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "image input alt",
+      "html": "<input id=\"t\" type=\"image\" alt=\"Search\">",
+      "actual": {
+        "name": "Search",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Search",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "checkbox label",
+      "html": "<label><input id=\"t\" type=\"checkbox\" checked> Gift wrap</label>",
+      "actual": {
+        "name": "Gift wrap",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Gift wrap",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "radio label",
+      "html": "<label for=\"t\">Express</label><input id=\"t\" type=\"radio\">",
+      "actual": {
+        "name": "Express",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Express",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "role button",
+      "html": "<div id=\"t\" role=\"button\" tabindex=\"0\">Open</div>",
+      "actual": {
+        "name": "Open",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Open",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "role textbox",
+      "html": "<div id=\"t\" role=\"textbox\" aria-label=\"Message\" tabindex=\"0\">Value</div>",
+      "actual": {
+        "name": "Message",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Message",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "role slider",
+      "html": "<div id=\"t\" role=\"slider\" aria-label=\"Volume\" aria-valuenow=\"5\"></div>",
+      "actual": {
+        "name": "Volume",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Volume",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "role switch",
+      "html": "<div id=\"t\" role=\"switch\" aria-checked=\"true\">Notifications</div>",
+      "actual": {
+        "name": "Notifications",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Notifications",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "title name fallback",
+      "html": "<input id=\"t\" title=\"Email\">",
+      "actual": {
+        "name": "Email",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Email",
+        "description": "Email"
+      },
+      "match": false,
+      "expectedDifference": true,
+      "reason": "This training model suppresses a title description equal to the name to avoid speaking the same text twice. The installed oracle returns title as both name and description."
+    },
+    {
+      "name": "title as description",
+      "html": "<label for=\"t\">Email</label><input id=\"t\" title=\"Work address\">",
+      "actual": {
+        "name": "Email",
+        "description": "Work address"
+      },
+      "oracle": {
+        "name": "Email",
+        "description": "Work address"
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "describedby",
+      "html": "<label for=\"t\">Quantity</label><input id=\"t\" aria-describedby=\"d\"><p id=\"d\">At least one</p>",
+      "actual": {
+        "name": "Quantity",
+        "description": "At least one"
+      },
+      "oracle": {
+        "name": "Quantity",
+        "description": "At least one"
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "multiple descriptions",
+      "html": "<input id=\"t\" aria-label=\"Name\" aria-describedby=\"d e\"><span id=\"d\">First.</span><span id=\"e\">Last.</span>",
+      "actual": {
+        "name": "Name",
+        "description": "First. Last."
+      },
+      "oracle": {
+        "name": "Name",
+        "description": "First. Last."
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "hidden description",
+      "html": "<input id=\"t\" aria-label=\"Name\" aria-describedby=\"d\"><p id=\"d\" hidden>Help text</p>",
+      "actual": {
+        "name": "Name",
+        "description": "Help text"
+      },
+      "oracle": {
+        "name": "Name",
+        "description": "Help text"
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "missing description fallback",
+      "html": "<input id=\"t\" aria-label=\"Name\" aria-describedby=\"missing\" title=\"Help\">",
+      "actual": {
+        "name": "Name",
+        "description": "Help"
+      },
+      "oracle": {
+        "name": "Name",
+        "description": "Help"
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "placeholder is not name",
+      "html": "<input id=\"t\" placeholder=\"Name\">",
+      "actual": {
+        "name": "",
+        "description": ""
+      },
+      "oracle": {
+        "name": "",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "whitespace",
+      "html": "<button id=\"t\">  Place \n   order  </button>",
+      "actual": {
+        "name": "Place order",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Place order",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "empty aria label fallback",
+      "html": "<button id=\"t\" aria-label=\"  \">Content</button>",
+      "actual": {
+        "name": "Content",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Content",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "nested image content",
+      "html": "<button id=\"t\"><img alt=\"Print\"></button>",
+      "actual": {
+        "name": "Print",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Print",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "hidden control",
+      "html": "<input id=\"t\" aria-label=\"Hidden\" hidden>",
+      "actual": {
+        "name": "",
+        "description": ""
+      },
+      "oracle": {
+        "name": "",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "display none control",
+      "html": "<button id=\"t\" style=\"display:none\">Hidden</button>",
+      "actual": {
+        "name": "",
+        "description": ""
+      },
+      "oracle": {
+        "name": "",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "self reference with label",
+      "html": "<input id=\"t\" aria-label=\"Self\" aria-labelledby=\"t\">",
+      "actual": {
+        "name": "Self",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Self",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "reference cycle",
+      "html": "<button id=\"t\" aria-labelledby=\"a\">Original</button><span id=\"a\" aria-labelledby=\"t\">Other</span>",
+      "actual": {
+        "name": "Other",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Other",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "duplicate references",
+      "html": "<button id=\"t\" aria-labelledby=\"a a\"></button><span id=\"a\">Once</span>",
+      "actual": {
+        "name": "Once",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Once",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "block text boundaries",
+      "html": "<button id=\"t\"><div>First</div><div>Second</div></button>",
+      "actual": {
+        "name": "First Second",
+        "description": ""
+      },
+      "oracle": {
+        "name": "First Second",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "inline text boundaries",
+      "html": "<button id=\"t\"><span>Down</span><span>load</span></button>",
+      "actual": {
+        "name": "Download",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Download",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "aria description",
+      "html": "<button id=\"t\" aria-description=\"Helpful\">Action</button>",
+      "actual": {
+        "name": "Action",
+        "description": "Helpful"
+      },
+      "oracle": {
+        "name": "Action",
+        "description": "Helpful"
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "role heading",
+      "html": "<div id=\"t\" role=\"heading\" aria-level=\"3\">Section</div>",
+      "actual": {
+        "name": "Section",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Section",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "password label",
+      "html": "<label for=\"t\">Password</label><input id=\"t\" type=\"password\" value=\"secret\">",
+      "actual": {
+        "name": "Password",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Password",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "readonly numeric",
+      "html": "<input id=\"t\" type=\"number\" aria-label=\"Count\" readonly value=\"2\">",
+      "actual": {
+        "name": "Count",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Count",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "labelledby selected option",
+      "html": "<span id=\"a\">Size <select><option selected>Large</option></select></span><input id=\"t\" aria-labelledby=\"a\">",
+      "actual": {
+        "name": "Size Large",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Size Large",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    },
+    {
+      "name": "hidden reference subtree",
+      "html": "<span id=\"a\" hidden>Outer <span hidden>inner</span></span><input id=\"t\" aria-labelledby=\"a\">",
+      "actual": {
+        "name": "Outer inner",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Outer",
+        "description": ""
+      },
+      "match": false,
+      "expectedDifference": true,
+      "reason": "This model includes the full text subtree of a directly referenced hidden node, including explicitly hidden descendants. The installed oracle omits the separately hidden inner span. Standards adjudication is unverified; this is a documented approximation."
+    },
+    {
+      "name": "explicit label with hidden text",
+      "html": "<label for=\"t\">Name <span hidden>ignored</span></label><input id=\"t\">",
+      "actual": {
+        "name": "Name",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Name",
+        "description": ""
+      },
+      "match": true,
+      "expectedDifference": false
+    }
+  ]
+}

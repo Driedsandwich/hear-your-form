@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "sequence": [
+    {
+      "order": 1,
+      "key": "safe",
+      "tag": "input",
+      "id": "safe",
+      "tabIndex": 0,
+      "name": "Safe",
+      "role": "textbox",
+      "description": "",
+      "states": {
+        "value": ""
+      },
+      "utterance": "Safe, edit text"
+    },
+    {
+      "order": 2,
+      "key": "link",
+      "tag": "a",
+      "id": "link",
+      "tabIndex": 0,
+      "name": "Link",
+      "role": "link",
+      "description": "",
+      "states": {},
+      "utterance": "Link, link"
+    }
+  ],
+  "unnamed": [],
+  "unreachable": [],
+  "elements": [
+    {
+      "key": "element-2",
+      "tag": "img",
+      "id": null,
+      "name": "Local image",
+      "role": "img",
+      "description": "",
+      "states": {},
+      "utterance": "Local image, image",
+      "tabbable": false
+    },
+    {
+      "key": "safe",
+      "tag": "input",
+      "id": "safe",
+      "name": "Safe",
+      "role": "textbox",
+      "description": "",
+      "states": {
+        "value": ""
+      },
+      "utterance": "Safe, edit text",
+      "tabbable": true
+    },
+    {
+      "key": "link",
+      "tag": "a",
+      "id": "link",
+      "name": "Link",
+      "role": "link",
+      "description": "",
+      "states": {},
+      "utterance": "Link, link",
+      "tabbable": true
+    }
+  ],
+  "limitations": [
+    "Educational subset, not a browser accessibility tree or a real screen reader.",
+    "Only sequential Tab order in light DOM is modeled; composite widgets, Shadow DOM and iframes are unsupported.",
+    "CSS-generated text, layout-driven visibility and all AccName edge cases are not implemented."
+  ],
+  "warnings": [
+    "Removed <script> and its contents.",
+    "Removed attribute src.",
+    "Removed <iframe> and its contents.",
+    "Removed attribute onfocus.",
+    "Replaced link destination with a local placeholder.",
+    "Removed inline styling; preserved display:none / visibility:hidden as hidden."
+  ]
+}

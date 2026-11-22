@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "sequence": [
+    {
+      "order": 1,
+      "key": "q",
+      "tag": "input",
+      "id": "q",
+      "tabIndex": 0,
+      "name": "",
+      "role": "textbox",
+      "description": "",
+      "states": {
+        "value": ""
+      },
+      "utterance": "edit text"
+    },
+    {
+      "order": 2,
+      "key": "order",
+      "tag": "button",
+      "id": "order",
+      "tabIndex": 0,
+      "name": "",
+      "role": "button",
+      "description": "",
+      "states": {},
+      "utterance": "button"
+    }
+  ],
+  "unnamed": [
+    {
+      "key": "q",
+      "tag": "input",
+      "id": "q",
+      "role": "textbox",
+      "suggestion": "Add a visible <label for=\"unique-id\"> and a matching control id, or wrap the control in <label>."
+    },
+    {
+      "key": "order",
+      "tag": "button",
+      "id": "order",
+      "role": "button",
+      "suggestion": "Add visible action text inside a native <button>, or an aria-label for an icon-only button."
+    }
+  ],
+  "unreachable": [
+    {
+      "key": "custom",
+      "tag": "div",
+      "id": "custom",
+      "role": "button",
+      "suggestion": "Prefer a native interactive element. A custom control needs keyboard focus and keyboard activation; adding tabindex alone is insufficient."
+    }
+  ],
+  "elements": [
+    {
+      "key": "q",
+      "tag": "input",
+      "id": "q",
+      "name": "",
+      "role": "textbox",
+      "description": "",
+      "states": {
+        "value": ""
+      },
+      "utterance": "edit text",
+      "tabbable": true
+    },
+    {
+      "key": "order",
+      "tag": "button",
+      "id": "order",
+      "name": "",
+      "role": "button",
+      "description": "",
+      "states": {},
+      "utterance": "button",
+      "tabbable": true
+    },
+    {
+      "key": "custom",
+      "tag": "div",
+      "id": "custom",
+      "name": "Custom",
+      "role": "button",
+      "description": "",
+      "states": {},
+      "utterance": "Custom, button",
+      "tabbable": false
+    }
+  ],
+  "limitations": [
+    "Educational subset, not a browser accessibility tree or a real screen reader.",
+    "Only sequential Tab order in light DOM is modeled; composite widgets, Shadow DOM and iframes are unsupported.",
+    "CSS-generated text, layout-driven visibility and all AccName edge cases are not implemented."
+  ],
+  "warnings": []
+}

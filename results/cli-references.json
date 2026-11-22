@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "sequence": [
+    {
+      "order": 1,
+      "key": "customer",
+      "tag": "input",
+      "id": "customer",
+      "tabIndex": 0,
+      "name": "Customer",
+      "role": "textbox",
+      "description": "Full name",
+      "states": {
+        "value": ""
+      },
+      "utterance": "Customer, edit text, Full name"
+    }
+  ],
+  "unnamed": [],
+  "unreachable": [],
+  "elements": [
+    {
+      "key": "customer",
+      "tag": "input",
+      "id": "customer",
+      "name": "Customer",
+      "role": "textbox",
+      "description": "Full name",
+      "states": {
+        "value": ""
+      },
+      "utterance": "Customer, edit text, Full name",
+      "tabbable": true
+    }
+  ],
+  "limitations": [
+    "Educational subset, not a browser accessibility tree or a real screen reader.",
+    "Only sequential Tab order in light DOM is modeled; composite widgets, Shadow DOM and iframes are unsupported.",
+    "CSS-generated text, layout-driven visibility and all AccName edge cases are not implemented."
+  ],
+  "warnings": []
+}

@@ -1,0 +1,6 @@
+
+> hear-the-form-core@0.1.0 browser:install
+> playwright install chromium
+
+Failed to install browsers
+Error: ERROR: Playwright does not support chromium on ubuntu26.04-x64

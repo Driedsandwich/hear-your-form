@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "sequence": [
+    {
+      "order": 1,
+      "key": "q",
+      "tag": "input",
+      "id": "q",
+      "tabIndex": 0,
+      "name": "Quantity",
+      "role": "textbox",
+      "description": "",
+      "states": {
+        "value": ""
+      },
+      "utterance": "Quantity, edit text"
+    },
+    {
+      "order": 2,
+      "key": "order",
+      "tag": "button",
+      "id": "order",
+      "tabIndex": 0,
+      "name": "Place order",
+      "role": "button",
+      "description": "",
+      "states": {},
+      "utterance": "Place order, button"
+    }
+  ],
+  "unnamed": [],
+  "unreachable": [],
+  "elements": [
+    {
+      "key": "q",
+      "tag": "input",
+      "id": "q",
+      "name": "Quantity",
+      "role": "textbox",
+      "description": "",
+      "states": {
+        "value": ""
+      },
+      "utterance": "Quantity, edit text",
+      "tabbable": true
+    },
+    {
+      "key": "order",
+      "tag": "button",
+      "id": "order",
+      "name": "Place order",
+      "role": "button",
+      "description": "",
+      "states": {},
+      "utterance": "Place order, button",
+      "tabbable": true
+    }
+  ],
+  "limitations": [
+    "Educational subset, not a browser accessibility tree or a real screen reader.",
+    "Only sequential Tab order in light DOM is modeled; composite widgets, Shadow DOM and iframes are unsupported.",
+    "CSS-generated text, layout-driven visibility and all AccName edge cases are not implemented."
+  ],
+  "warnings": []
+}

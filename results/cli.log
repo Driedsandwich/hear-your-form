@@ -1,0 +1,104 @@
+
+> hear-the-form-core@0.1.0 test:cli
+> node tests/cli.mjs
+
+{
+  "command": "npm run test:cli",
+  "passed": 7,
+  "total": 7,
+  "missingFileExitCode": 1,
+  "results": [
+    {
+      "command": "node cli.mjs announce fixtures/snippets/labels.html --json",
+      "exitCode": 0,
+      "stops": 2,
+      "unnamed": 0,
+      "unreachable": 0,
+      "utterances": [
+        "Quantity, edit text",
+        "Place order, button"
+      ],
+      "outputFile": "results/cli-labels.json",
+      "passed": true
+    },
+    {
+      "command": "node cli.mjs announce fixtures/snippets/unnamed.html --json",
+      "exitCode": 0,
+      "stops": 2,
+      "unnamed": 2,
+      "unreachable": 1,
+      "utterances": [
+        "edit text",
+        "button"
+      ],
+      "outputFile": "results/cli-unnamed.json",
+      "passed": true
+    },
+    {
+      "command": "node cli.mjs announce fixtures/snippets/tabindex.html --json",
+      "exitCode": 0,
+      "stops": 3,
+      "unnamed": 1,
+      "unreachable": 1,
+      "utterances": [
+        "First, link",
+        "Second, button",
+        "Zero, button"
+      ],
+      "outputFile": "results/cli-tabindex.json",
+      "passed": true
+    },
+    {
+      "command": "node cli.mjs announce fixtures/snippets/references.html --json",
+      "exitCode": 0,
+      "stops": 1,
+      "unnamed": 0,
+      "unreachable": 0,
+      "utterances": [
+        "Customer, edit text, Full name"
+      ],
+      "outputFile": "results/cli-references.json",
+      "passed": true
+    },
+    {
+      "command": "node cli.mjs announce fixtures/snippets/states.html --json",
+      "exitCode": 0,
+      "stops": 3,
+      "unnamed": 0,
+      "unreachable": 0,
+      "utterances": [
+        "Gift wrap, checkbox, checked",
+        "Details, button, collapsed",
+        "Count, spin button, required, value 2"
+      ],
+      "outputFile": "results/cli-states.json",
+      "passed": true
+    },
+    {
+      "command": "node cli.mjs announce fixtures/snippets/static.html --json",
+      "exitCode": 0,
+      "stops": 2,
+      "unnamed": 0,
+      "unreachable": 0,
+      "utterances": [
+        "Note, edit text",
+        "Product, combo box, value Notebook"
+      ],
+      "outputFile": "results/cli-static.json",
+      "passed": true
+    },
+    {
+      "command": "node cli.mjs announce fixtures/snippets/unsafe.html --json",
+      "exitCode": 0,
+      "stops": 2,
+      "unnamed": 0,
+      "unreachable": 0,
+      "utterances": [
+        "Safe, edit text",
+        "Link, link"
+      ],
+      "outputFile": "results/cli-unsafe.json",
+      "passed": true
+    }
+  ]
+}

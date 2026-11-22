@@ -1,0 +1,22 @@
+{
+  "name": "hear-the-form-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local, keyboard-first accessible-name practice core and minimal demo",
+  "scripts": {
+    "start": "node server.mjs",
+    "browser:install": "playwright install chromium",
+    "test:names": "node tests/names.mjs",
+    "test:cli": "node tests/cli.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:core": "node --test tests/core.test.mjs",
+    "test": "npm run test:names && npm run test:cli && npm run test:core && npm run test:browser"
+  },
+  "devDependencies": {
+    "axe-core": "4.11.0",
+    "dom-accessibility-api": "0.7.1",
+    "jsdom": "27.4.0",
+    "playwright": "1.58.2"
+  }
+}

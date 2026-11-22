@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "sequence": [
+    {
+      "order": 1,
+      "key": "gift",
+      "tag": "input",
+      "id": "gift",
+      "tabIndex": 0,
+      "name": "Gift wrap",
+      "role": "checkbox",
+      "description": "",
+      "states": {
+        "checked": true
+      },
+      "utterance": "Gift wrap, checkbox, checked"
+    },
+    {
+      "order": 2,
+      "key": "expand",
+      "tag": "button",
+      "id": "expand",
+      "tabIndex": 0,
+      "name": "Details",
+      "role": "button",
+      "description": "",
+      "states": {
+        "expanded": "false"
+      },
+      "utterance": "Details, button, collapsed"
+    },
+    {
+      "order": 3,
+      "key": "count",
+      "tag": "input",
+      "id": "count",
+      "tabIndex": 0,
+      "name": "Count",
+      "role": "spinbutton",
+      "description": "",
+      "states": {
+        "required": true,
+        "value": "2"
+      },
+      "utterance": "Count, spin button, required, value 2"
+    }
+  ],
+  "unnamed": [],
+  "unreachable": [],
+  "elements": [
+    {
+      "key": "gift",
+      "tag": "input",
+      "id": "gift",
+      "name": "Gift wrap",
+      "role": "checkbox",
+      "description": "",
+      "states": {
+        "checked": true
+      },
+      "utterance": "Gift wrap, checkbox, checked",
+      "tabbable": true
+    },
+    {
+      "key": "expand",
+      "tag": "button",
+      "id": "expand",
+      "name": "Details",
+      "role": "button",
+      "description": "",
+      "states": {
+        "expanded": "false"
+      },
+      "utterance": "Details, button, collapsed",
+      "tabbable": true
+    },
+    {
+      "key": "count",
+      "tag": "input",
+      "id": "count",
+      "name": "Count",
+      "role": "spinbutton",
+      "description": "",
+      "states": {
+        "required": true,
+        "value": "2"
+      },
+      "utterance": "Count, spin button, required, value 2",
+      "tabbable": true
+    }
+  ],
+  "limitations": [
+    "Educational subset, not a browser accessibility tree or a real screen reader.",
+    "Only sequential Tab order in light DOM is modeled; composite widgets, Shadow DOM and iframes are unsupported.",
+    "CSS-generated text, layout-driven visibility and all AccName edge cases are not implemented."
+  ],
+  "warnings": []
+}

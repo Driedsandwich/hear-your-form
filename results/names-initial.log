@@ -1,0 +1,40 @@
+
+> hear-the-form-core@0.1.0 test:names
+> node tests/names.mjs
+
+{
+  "command": "npm run test:names",
+  "oracle": "dom-accessibility-api 0.7.1",
+  "total": 56,
+  "nameMatches": 55,
+  "descriptionMatches": 55,
+  "bothMatches": 54,
+  "mismatches": [
+    {
+      "name": "title name fallback",
+      "html": "<input id=\"t\" title=\"Email\">",
+      "actual": {
+        "name": "Email",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Email",
+        "description": "Email"
+      },
+      "match": false
+    },
+    {
+      "name": "hidden reference subtree",
+      "html": "<span id=\"a\" hidden>Outer <span hidden>inner</span></span><input id=\"t\" aria-labelledby=\"a\">",
+      "actual": {
+        "name": "Outer inner",
+        "description": ""
+      },
+      "oracle": {
+        "name": "Outer",
+        "description": ""
+      },
+      "match": false
+    }
+  ]
+}

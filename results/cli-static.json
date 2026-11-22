@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "sequence": [
+    {
+      "order": 1,
+      "key": "note",
+      "tag": "textarea",
+      "id": "note",
+      "tabIndex": 0,
+      "name": "Note",
+      "role": "textbox",
+      "description": "",
+      "states": {
+        "value": ""
+      },
+      "utterance": "Note, edit text"
+    },
+    {
+      "order": 2,
+      "key": "product",
+      "tag": "select",
+      "id": "product",
+      "tabIndex": 0,
+      "name": "Product",
+      "role": "combobox",
+      "description": "",
+      "states": {
+        "value": "Notebook"
+      },
+      "utterance": "Product, combo box, value Notebook"
+    }
+  ],
+  "unnamed": [],
+  "unreachable": [],
+  "elements": [
+    {
+      "key": "element-2",
+      "tag": "h2",
+      "id": null,
+      "name": "Products",
+      "role": "heading",
+      "description": "",
+      "states": {
+        "level": 2
+      },
+      "utterance": "Products, heading, level 2",
+      "tabbable": false
+    },
+    {
+      "key": "element-3",
+      "tag": "img",
+      "id": null,
+      "name": "Notebook",
+      "role": "img",
+      "description": "",
+      "states": {},
+      "utterance": "Notebook, image",
+      "tabbable": false
+    },
+    {
+      "key": "element-4",
+      "tag": "fieldset",
+      "id": null,
+      "name": "Delivery",
+      "role": "group",
+      "description": "",
+      "states": {},
+      "utterance": "Delivery, group",
+      "tabbable": false
+    },
+    {
+      "key": "note",
+      "tag": "textarea",
+      "id": "note",
+      "name": "Note",
+      "role": "textbox",
+      "description": "",
+      "states": {
+        "value": ""
+      },
+      "utterance": "Note, edit text",
+      "tabbable": true
+    },
+    {
+      "key": "product",
+      "tag": "select",
+      "id": "product",
+      "name": "Product",
+      "role": "combobox",
+      "description": "",
+      "states": {
+        "value": "Notebook"
+      },
+      "utterance": "Product, combo box, value Notebook",
+      "tabbable": true
+    }
+  ],
+  "limitations": [
+    "Educational subset, not a browser accessibility tree or a real screen reader.",
+    "Only sequential Tab order in light DOM is modeled; composite widgets, Shadow DOM and iframes are unsupported.",
+    "CSS-generated text, layout-driven visibility and all AccName edge cases are not implemented."
+  ],
+  "warnings": []
+}

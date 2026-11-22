@@ -1,0 +1,26 @@
+
+> hear-the-form-core@0.1.0 test:core
+> node --test tests/core.test.mjs
+
+✔ positive tabindex, ties, hidden, disabled, negative and native order (187.75282ms)
+✔ fieldset disabled excludes descendants except first legend; radio groups use checked member (55.448312ms)
+✔ aria-hidden is still a physical tab stop, whereas inert is not (25.27173ms)
+✔ custom control requires both focus and behavior; static content is separate (33.95603ms)
+✔ state output protects password values and reports mixed and disabled state (29.821926ms)
+✔ sanitizer drops executable content, URLs and handlers, preserves names (23.68057ms)
+✔ sanitizer rejects oversized or very deep inputs (22.101353ms)
+✔ flow measures stage-specific time and keydowns, validates transitions and resets (0.690659ms)
+✔ flow timeout produces explicit failure and starts fixed clock (0.350088ms)
+✔ speech captions before activation, then speaks the identical text at chosen rate (0.989004ms)
+✔ speech missing API, zero voices, thrown errors and onerror keep captions (0.465297ms)
+✔ speech watchdog and stale callback do not overwrite the latest caption or status (0.234633ms)
+✔ speech refuses remote or unclassified voices to keep text local (0.193486ms)
+✔ diff includes actual changed source lines with original line numbers (0.308425ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 782.895123

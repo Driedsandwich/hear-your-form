@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Local accessible-name and keyboard practice, an educational approximation.">
+  <title>Hear the form — core test page</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem auto; padding: 0 1rem; max-width: 70rem; color: #171717; background: #fff; }
+    button, input, select, textarea { font: inherit; margin: .3rem; }
+    :focus-visible { outline: 3px solid #1364bc; outline-offset: 3px; }
+    .controls label { display: block; }
+    #challenge { padding: 1rem; border: 2px solid #555; }
+    #challenge.dark { background: #111; color: #fff; }
+    #challenge.dark .controls { opacity: 0; }
+    #caption { border: 2px solid #555; min-height: 2rem; padding: .7rem; }
+    textarea { display: block; width: 95%; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #777; padding: .5rem; vertical-align: top; text-align: left; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Hear the form: minimal core test page</h1>
+  <p>Practice how names and keyboard access affect a small order form. This is an educational approximation, not NVDA, VoiceOver, or a substitute for testing with people who use them.</p>
+  <p>All analysis stays in this page. Nothing you paste or type is sent to a server. Do not paste sensitive data into a practice exercise.</p>
+  <label for="rate">Speech rate</label>
+  <select id="rate"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+  <button id="start" type="button" disabled>Start keyboard practice</button>
+  <button id="repeat" type="button">Repeat caption</button>
+  <p id="speech-status">Captions only until you start or analyze</p>
+  <p id="stage" aria-live="polite">Loading local fixtures…</p>
+  <h2>Caption</h2>
+  <p id="caption" role="status" aria-live="polite" aria-atomic="true">Ready.</p>
+  <p>Use Tab, Enter, and typing. Target: Notebook / 2 / Alex. The form controls are visually darkened during both challenges. The broken challenge ends after 60 seconds or when you report that you cannot finish. Captions and help remain visible.</p>
+  <section id="challenge" aria-label="Order practice" hidden></section>
+  <button id="fail" type="button" hidden>Cannot finish — try the fixed form</button>
+  <p id="order-feedback" role="status"></p>
+  <section id="comparison" hidden aria-labelledby="comparison-title">
+    <h2 id="comparison-title">HTML differences and local measurements</h2>
+    <p>The table pairs changed lines using longest common subsequence alignment. A label names a control; native controls supply keyboard behavior.</p>
+    <table><thead><tr><th scope="col">Broken HTML (source line)</th><th scope="col">Fixed HTML (source line)</th></tr></thead><tbody id="diff"></tbody></table>
+    <pre id="measurements"></pre>
+  </section>
+  <section aria-labelledby="analyzer-title">
+    <h2 id="analyzer-title">Analyze your HTML locally</h2>
+    <label for="html-input">HTML fragment (at most 100,000 characters)</label>
+    <textarea id="html-input" rows="5" maxlength="100000"><label for="q">Quantity</label><input id="q"><button>Place order</button></textarea>
+    <button id="analyze" type="button">Analyze and read first stop</button>
+    <button id="next" type="button" disabled>Read next stop</button>
+    <pre id="analysis-output" aria-label="Local analysis JSON"></pre>
+  </section>
+</main>
+<script type="module" src="./demo.mjs"></script>
+</body>
+</html>

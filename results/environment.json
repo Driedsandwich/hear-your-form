@@ -1,0 +1,13 @@
+{
+  "command": "node tests/environment.mjs",
+  "node": "v26.13.0",
+  "platform": "linux",
+  "arch": "x64",
+  "kernel": "7.0.0-43-generic",
+  "packages": {
+    "axe-core": "4.11.0",
+    "dom-accessibility-api": "0.7.1",
+    "jsdom": "27.4.0",
+    "playwright": "1.58.2"
+  }
+}
