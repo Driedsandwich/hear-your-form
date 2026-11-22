@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Local, keyboard-first accessible-name practice core and minimal demo",
+  "description": "Blackout Form \u2014 local keyboard and caption practice in accessible HTML",
   "scripts": {
     "start": "node server.mjs",
     "browser:install": "playwright install chromium",
@@ -11,7 +11,9 @@
     "test:cli": "node tests/cli.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:core": "node --test tests/core.test.mjs",
-    "test": "npm run test:names && npm run test:cli && npm run test:core && npm run test:browser"
+    "test": "npm run test:names && npm run test:cli && npm run test:core && npm run test:browser && npm run test:ui",
+    "serve": "node server.mjs",
+    "test:ui": "node tests/ui.mjs"
   },
   "devDependencies": {
     "axe-core": "4.11.0",

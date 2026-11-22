@@ -1,0 +1,13 @@
+> hear-the-form-core@0.1.0 test:ui
+> node tests/ui.mjs
+
+PASS desktop: entire keyboard path, source comparison, pasted HTML and screenshots
+PASS mobile: entire keyboard path, source comparison, pasted HTML and screenshots
+PASS Sound off, speed, no voice fallback, Escape and restart work by keyboard
+PASS Wrong fixed order reports a helpful error and can be corrected
+PASS Timeout records a real failure; exiting cancels the active exercise
+PASS Paste empty, static, hostile, oversized and edited input has clear states and no requests
+PASS Missing local form disables Start with an actionable reason; reload recovers
+PASS Reduced motion and narrow long captions preserve readable content
+PASS All observed browser requests stay on the local server
+{"passed":9,"failed":0,"externalRequests":0,"screenshots":13}

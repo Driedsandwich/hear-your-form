@@ -3,56 +3,110 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Local accessible-name and keyboard practice, an educational approximation.">
-  <title>Hear the form — core test page</title>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem auto; padding: 0 1rem; max-width: 70rem; color: #171717; background: #fff; }
-    button, input, select, textarea { font: inherit; margin: .3rem; }
-    :focus-visible { outline: 3px solid #1364bc; outline-offset: 3px; }
-    .controls label { display: block; }
-    #challenge { padding: 1rem; border: 2px solid #555; }
-    #challenge.dark { background: #111; color: #fff; }
-    #challenge.dark .controls { opacity: 0; }
-    #caption { border: 2px solid #555; min-height: 2rem; padding: .7rem; }
-    textarea { display: block; width: 95%; }
-    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-    table { border-collapse: collapse; width: 100%; }
-    th, td { border: 1px solid #777; padding: .5rem; vertical-align: top; text-align: left; }
-    [hidden] { display: none !important; }
-  </style>
+  <meta name="description" content="A local keyboard and caption exercise in accessible HTML. Free, no account, no data sent.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Blackout Form — hear the difference</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="demo.mjs"></script>
 </head>
 <body>
-<main>
-  <h1>Hear the form: minimal core test page</h1>
-  <p>Practice how names and keyboard access affect a small order form. This is an educational approximation, not NVDA, VoiceOver, or a substitute for testing with people who use them.</p>
-  <p>All analysis stays in this page. Nothing you paste or type is sent to a server. Do not paste sensitive data into a practice exercise.</p>
-  <label for="rate">Speech rate</label>
-  <select id="rate"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
-  <button id="start" type="button" disabled>Start keyboard practice</button>
-  <button id="repeat" type="button">Repeat caption</button>
-  <p id="speech-status">Captions only until you start or analyze</p>
-  <p id="stage" aria-live="polite">Loading local fixtures…</p>
-  <h2>Caption</h2>
-  <p id="caption" role="status" aria-live="polite" aria-atomic="true">Ready.</p>
-  <p>Use Tab, Enter, and typing. Target: Notebook / 2 / Alex. The form controls are visually darkened during both challenges. The broken challenge ends after 60 seconds or when you report that you cannot finish. Captions and help remain visible.</p>
-  <section id="challenge" aria-label="Order practice" hidden></section>
-  <button id="fail" type="button" hidden>Cannot finish — try the fixed form</button>
-  <p id="order-feedback" role="status"></p>
-  <section id="comparison" hidden aria-labelledby="comparison-title">
-    <h2 id="comparison-title">HTML differences and local measurements</h2>
-    <p>The table pairs changed lines using longest common subsequence alignment. A label names a control; native controls supply keyboard behavior.</p>
-    <table><thead><tr><th scope="col">Broken HTML (source line)</th><th scope="col">Fixed HTML (source line)</th></tr></thead><tbody id="diff"></tbody></table>
-    <pre id="measurements"></pre>
-  </section>
-  <section aria-labelledby="analyzer-title">
-    <h2 id="analyzer-title">Analyze your HTML locally</h2>
-    <label for="html-input">HTML fragment (at most 100,000 characters)</label>
-    <textarea id="html-input" rows="5" maxlength="100000"><label for="q">Quantity</label><input id="q"><button>Place order</button></textarea>
-    <button id="analyze" type="button">Analyze and read first stop</button>
-    <button id="next" type="button" disabled>Read next stop</button>
-    <pre id="analysis-output" aria-label="Local analysis JSON"></pre>
-  </section>
-</main>
-<script type="module" src="./demo.mjs"></script>
+<div class="page-shell">
+  <header class="site-header">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><h1>Blackout Form</h1></div>
+    <p class="local-note"><span aria-hidden="true">↳</span> A small exercise in accessible HTML</p>
+  </header>
+  <nav class="progress" aria-label="Exercise progress">
+    <ol>
+      <li class="step current" aria-current="step"><span class="step-number">1</span><span><strong>Broken version</strong><small class="step-state">Current</small></span></li>
+      <li class="step"><span class="step-number">2</span><span><strong>Fixed version</strong><small class="step-state">Next</small></span></li>
+      <li class="step"><span class="step-number">3</span><span><strong>See the difference</strong><small class="step-state">Next</small></span></li>
+    </ol>
+  </nav>
+  <main id="main">
+    <section id="intro" class="surface intro" aria-labelledby="intro-title">
+      <div class="section-line"><span class="stage-tag">Step 1</span><span class="quiet">Ready when you are</span></div>
+      <div class="intro-grid">
+        <div>
+          <h2 id="intro-title">Start with the<br><span class="accent">broken version.</span></h2>
+          <p class="lead">Can you place an order using<br class="desktop-break"> only your keyboard and what you hear?</p>
+        </div>
+        <div class="task-card">
+          <span class="task-icon" aria-hidden="true">↵</span>
+          <h3>Your practice order</h3>
+          <dl><div><dt>Item</dt><dd>Notebook</dd></div><div><dt>Quantity</dt><dd>2</dd></div><div><dt>Customer name</dt><dd>Alex</dd></div></dl>
+          <p>No real purchase is made.</p>
+        </div>
+      </div>
+      <p class="intro-instruction">The form will be hidden. Follow the captions, try the controls,<br class="desktop-break"> then discover what a few HTML changes can do.</p>
+      <div class="disclaimer"><span aria-hidden="true">i</span><p>This is a developer testing exercise, not a simulation of blindness.</p></div>
+      <div class="start-row">
+        <div>
+          <button id="start" class="button primary" disabled aria-describedby="start-help privacy">Start the broken version (sound on) <span aria-hidden="true">→</span></button>
+          <p id="privacy" class="privacy">Free to use. Nothing is sent. No account needed.</p>
+        </div>
+        <p id="start-help" class="start-help">Loading the two local forms…</p>
+      </div>
+      <button id="reload" class="button secondary" hidden>Reload the local forms</button>
+      <p id="intro-status" role="status"></p>
+    </section>
+
+    <section id="exercise" class="surface exercise" aria-labelledby="exercise-title" hidden>
+      <div class="exercise-heading"><h2 id="exercise-title">Broken version</h2><span class="status-pill">In progress</span><span id="stage" class="quiet">Step 1 of 3</span></div>
+      <p id="transition-note" class="transition-note" role="status" hidden></p>
+      <div class="caption-stage">
+        <div class="previous-line"><span>Previous</span><p id="previous">Your first control is next.</p></div>
+        <h3 id="speaking-label">Now speaking</h3>
+        <div id="caption-frame"><p id="caption" role="status" aria-live="polite" aria-atomic="true">Ready.</p></div>
+        <p id="focus-note" class="focus-note">Keyboard focus is in the order form.</p>
+      </div>
+      <div class="exercise-task"><p>Choose <strong>Notebook</strong>, enter quantity <strong>2</strong> and name <strong>Alex</strong>, then place the order.</p><p id="stage-hint" class="quiet"></p></div>
+      <div id="challenge" hidden></div>
+      <p id="order-feedback" role="alert"></p>
+      <div class="exercise-actions">
+        <button id="fail" class="button primary">I can't finish — try the fixed version <span aria-hidden="true">→</span></button>
+        <button id="return" class="button secondary">Return to the form</button>
+        <button id="repeat" class="button text-button">Read the caption again</button>
+        <button id="exit" class="button text-button">Exit exercise <span aria-hidden="true">↗</span></button>
+      </div>
+      <p class="practice-note">Practice only. No order or data is sent.</p>
+      <details class="transcript"><summary>All captions from this attempt</summary><ol id="transcript"></ol></details>
+    </section>
+
+    <section id="comparison" class="surface comparison" aria-labelledby="comparison-title" hidden>
+      <div class="section-line"><span class="stage-tag">Step 3</span><span class="completion-tag">✓ Order completed</span></div>
+      <h2 id="comparison-title" tabindex="-1">A few lines changed<br class="mobile-break"> what you could hear.</h2>
+      <p class="comparison-intro">Same order. Named controls. A path you can finish with Tab.</p>
+      <div id="outcomes" class="outcomes" role="status" aria-live="polite" aria-atomic="true" aria-label="Your measured results"></div>
+      <div class="source-heading"><h3>The HTML that changed</h3><p>Actual lines from the two forms</p></div>
+      <table class="diff-table"><caption class="sr-only">Changed HTML lines, broken version beside fixed version</caption><thead><tr><th scope="col"><span aria-hidden="true">−</span> Broken HTML</th><th scope="col"><span aria-hidden="true">+</span> Fixed HTML</th></tr></thead><tbody id="diff"></tbody></table>
+      <p class="code-note">A <code>&lt;label&gt;</code> gives an input its name. A native <code>&lt;button&gt;</code> makes “Place order” reachable and named.</p>
+      <div class="reading-columns"><section><h3>What Tab could reach before</h3><ol id="broken-reading"></ol><p id="unreachable-note" class="reading-note"></p></section><section><h3>What Tab can reach now</h3><ol id="fixed-reading"></ol><p class="reading-note">Names tell you what to do at each stop.</p></section></div>
+      <section class="paste-section" aria-labelledby="paste-title">
+        <div class="paste-heading"><h3 id="paste-title">Now try your own HTML</h3><p>Have an icon-only button? Try <code>aria-label="Choose item"</code>.<br>This is another way to give a control a name.</p></div>
+        <label for="html-input">Paste your HTML snippet</label>
+        <div class="paste-row"><textarea id="html-input" rows="4" spellcheck="false" placeholder="<button aria-label=&quot;Choose item&quot;></button>" aria-describedby="paste-help"></textarea><div class="paste-action"><button id="analyze" class="button primary" disabled aria-describedby="paste-help">Hear reading order <span aria-hidden="true">→</span></button><p id="paste-help">Paste HTML to enable this button.</p></div></div>
+        <p class="paste-privacy">Read here on your device. Nothing is sent or run.</p>
+        <p id="analysis-status" role="status" aria-live="polite"></p>
+        <div id="snippet-results" hidden>
+          <h4>In keyboard order</h4>
+          <p class="snippet-instruction">Tab through these readings to hear each stop. Shift + Tab goes back.</p>
+          <ol id="reading-order" class="reading-order"></ol>
+          <div class="snippet-caption"><span>Now speaking</span><p id="snippet-caption" role="status" aria-live="polite" aria-atomic="true"></p></div>
+          <div class="snippet-navigation"><button id="previous-stop" class="button secondary" disabled>Previous control</button><button id="next" class="button secondary" disabled>Next control</button><p id="navigation-help">Analyze HTML with keyboard controls to enable navigation.</p></div>
+          <details id="warnings" hidden><summary>What was left out of this reading</summary><ul id="warning-list"></ul></details>
+        </div>
+        <pre id="analysis-output" hidden></pre>
+      </section>
+      <div class="result-footer"><p>Practice complete. Keep the names. Test with a real screen reader next.</p><button id="restart" class="button secondary">Start again from the broken version</button></div>
+    </section>
+  </main>
+  <footer>
+    <div class="keyboard-guide"><strong>Keyboard</strong><span><kbd>Tab</kbd> Next control</span><span><kbd>Shift + Tab</kbd> Previous control</span><span><kbd>Enter</kbd> Activate button</span><span><kbd>Esc</kbd> Exit exercise</span></div>
+    <div class="settings"><div class="audio-settings"><button id="sound" class="button sound-button" aria-pressed="true">Sound on</button><label for="rate">Reading speed</label><select id="rate"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><span id="speech-status" role="status">Sound starts after you press Start.</span></div><p>Full captions stay on.</p></div>
+    <p class="limit">An approximation for learning. Not a real screen reader or a substitute for testing with one.</p>
+  </footer>
+  <noscript><p class="disclaimer">JavaScript is off. Turn it on and reload to start this local exercise.</p></noscript>
+</div>
 </body>
 </html>

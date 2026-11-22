@@ -6,107 +6,292 @@ import { changedLines } from './core/diff.mjs';
 
 const $ = selector => document.querySelector(selector);
 const challenge = $('#challenge');
-const flow = new PracticeFlow();
+let flow = new PracticeFlow();
 const speaker = new Speaker({ caption: $('#caption'), status: $('#speech-status') });
-let fragments, analysis = null, readIndex = 0;
+let fragments, analysis = null, readIndex = 0, soundOn = true, lastControl = null;
+let reports;
 
+function speak(text, { snippet = false } = {}) {
+  speaker.active = soundOn;
+  $('#previous').textContent = $('#caption').textContent;
+  speaker.say(text);
+  if (!soundOn) $('#speech-status').textContent = 'Sound off. Captions only.';
+  if (snippet) $('#snippet-caption').textContent = text;
+  if (['broken', 'fixed'].includes(flow.stage)) {
+    const li = document.createElement('li');
+    li.textContent = text;
+    $('#transcript').append(li);
+  }
+}
+function progress(index) {
+  document.querySelectorAll('.step').forEach((step, i) => {
+    step.classList.toggle('current', i === index);
+    step.classList.toggle('done', i < index);
+    if (i === index) step.setAttribute('aria-current', 'step');
+    else step.removeAttribute('aria-current');
+    step.querySelector('.step-number').textContent = i < index ? '✓' : String(i + 1);
+    step.querySelector('.step-state').textContent = i === index ? 'Current' : i < index ? 'Done' : 'Next';
+  });
+}
+function resetCaptionLog() {
+  $('#transcript').replaceChildren();
+  $('#previous').textContent = 'Your first control is next.';
+  $('#caption').textContent = 'Your first control is next.';
+}
+function start() {
+  if (!fragments) return;
+  flow.start();
+  resetCaptionLog();
+  $('#intro-status').textContent = '';
+  renderStage();
+}
+function exit() {
+  speaker.stop();
+  flow = new PracticeFlow();
+  challenge.replaceChildren();
+  challenge.hidden = true;
+  $('#exercise').hidden = true;
+  $('#comparison').hidden = true;
+  $('#intro').hidden = false;
+  $('#intro-status').textContent = 'Exercise ended. Start again when you’re ready.';
+  progress(0);
+  $('#start').focus({ preventScroll: true });
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
 function renderStage() {
   const stage = flow.stage;
-  $('#stage').textContent = `Stage: ${stage}`;
-  $('#fail').hidden = stage !== 'broken';
+  $('#intro').hidden = true;
+  $('#exercise').hidden = stage === 'comparison';
   $('#comparison').hidden = stage !== 'comparison';
+  $('#fail').hidden = stage !== 'broken';
   challenge.classList.toggle('dark', ['broken', 'fixed'].includes(stage));
+  progress(stage === 'broken' ? 0 : stage === 'fixed' ? 1 : 2);
   if (stage === 'comparison') {
-    $('#start').disabled = false;
-    $('#start').textContent = 'Restart keyboard practice';
-    $('#diff').replaceChildren();
-    for (const pair of changedLines(fragments.broken, fragments.fixed)) {
-      const row = document.createElement('tr');
-      for (const side of ['before', 'after']) {
-        const cell = document.createElement('td');
-        const code = document.createElement('code');
-        code.textContent = pair[side] ? `${pair[side].line}: ${pair[side].text}` : '—';
-        cell.append(code); row.append(cell);
-      }
-      $('#diff').append(row);
-    }
-    $('#measurements').textContent = JSON.stringify(flow.snapshot(), null, 2);
-    $('#comparison-title').tabIndex = -1;
-    $('#comparison-title').focus();
-    speaker.say('Order complete. The form is now visible. Compare the HTML lines and your local measurements.');
+    challenge.hidden = true;
+    renderComparison();
+    $('#comparison-title').focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    speak('Order complete. Compare the changed HTML and the two reading orders.');
     return;
   }
+  const fixed = stage === 'fixed';
+  $('#exercise-title').textContent = fixed ? 'Fixed version' : 'Broken version';
+  $('#stage').textContent = fixed ? 'Step 2 of 3' : 'Step 1 of 3';
+  $('#stage-hint').textContent = fixed
+    ? 'Aim for about 25 seconds. Take the time you need.'
+    : 'If you get stuck, choose “I can’t finish”. This attempt ends after 60 seconds.';
+  $('#transition-note').hidden = !fixed;
+  if (fixed) {
+    const record = flow.records[0];
+    $('#transition-note').textContent = record.outcome === 'failed'
+      ? `${record.reason === 'time-limit' ? 'Time is up.' : 'Broken version: not completed.'} Product and Place order were outside the Tab order. Try the named controls now.`
+      : 'Broken version completed. Now try the named controls.';
+    resetCaptionLog();
+  }
   challenge.hidden = false;
-  // Only bundled, authored fixtures enter the live document. Pasted HTML never does.
+  // Only the trusted, unchanged bundled fixtures enter the live document.
   challenge.innerHTML = fragments[stage];
+  challenge.dataset.variant = stage;
   $('#order-feedback').textContent = '';
-  const form = $('#order-form');
-  form.addEventListener('submit', event => { event.preventDefault(); if (flow.stage === 'fixed') submitOrder(); });
-  if (stage === 'broken') $('#place-order').addEventListener('click', submitOrder);
-  challenge.setAttribute('data-variant', stage);
-  const first = tabOrder(challenge)[0];
-  first?.focus();
+  $('#order-form').addEventListener('submit', event => {
+    event.preventDefault();
+    if (flow.stage === 'fixed') submitOrder();
+  });
+  if (!fixed) $('#place-order').addEventListener('click', submitOrder);
+  lastControl = tabOrder(challenge)[0];
+  lastControl?.focus({ preventScroll: true });
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 function submitOrder() {
   if (!['broken', 'fixed'].includes(flow.stage)) return;
-  const product = $('#product').value, quantity = $('#quantity').value.trim(), customer = $('#customer').value.trim();
-  if (product !== 'notebook' || quantity !== '2' || customer !== 'Alex') {
-    $('#order-feedback').textContent = 'Use Notebook, quantity 2, and customer name Alex.';
-    speaker.say($('#order-feedback').textContent);
+  const entries = [['product', 'notebook'], ['quantity', '2'], ['customer', 'Alex']];
+  const wrong = entries.find(([id, value]) => $(`#${id}`).value.trim() !== value);
+  if (wrong) {
+    const message = 'Order not complete. Choose Notebook, enter quantity 2 and customer name Alex, then place the order.';
+    $(`#${wrong[0]}`).focus({ preventScroll: true });
+    $('#order-feedback').textContent = message;
+    speak(message);
     return;
   }
   flow.complete();
   renderStage();
 }
-$('#start').addEventListener('click', () => {
-  speaker.activate();
-  $('#start').disabled = true;
-  flow.start();
-  renderStage();
-});
+function appendText(parent, tag, text, className) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if (className) element.className = className;
+  parent.append(element);
+  return element;
+}
+function renderComparison() {
+  $('#outcomes').replaceChildren();
+  for (const record of flow.snapshot().records) {
+    const article = appendText($('#outcomes'), 'div', '', 'outcome');
+    appendText(article, 'h3', `${record.outcome === 'completed' ? '✓' : '×'} ${record.stage === 'broken' ? 'Broken' : 'Fixed'}: ${record.outcome === 'completed' ? 'completed' : 'not completed'}`);
+    appendText(article, 'p', `${record.elapsedSeconds.toFixed(1)} seconds / ${record.keyPresses} key presses`);
+  }
+  $('#diff').replaceChildren();
+  for (const pair of changedLines(fragments.broken, fragments.fixed)) {
+    const row = document.createElement('tr');
+    for (const side of ['before', 'after']) {
+      const cell = document.createElement('td');
+      const code = document.createElement('code');
+      if (pair[side]) {
+        appendText(code, 'span', String(pair[side].line).padStart(2, '0'), 'line-number');
+        code.append(document.createTextNode(pair[side].text.trim()));
+      } else code.textContent = 'No matching line';
+      cell.append(code);
+      row.append(cell);
+    }
+    $('#diff').append(row);
+  }
+  for (const stage of ['broken', 'fixed']) {
+    const list = $(`#${stage}-reading`);
+    list.replaceChildren();
+    for (const stop of reports[stage].sequence) appendText(list, 'li', stop.utterance);
+  }
+  $('#unreachable-note').textContent = `${reports.broken.unreachable.length} controls missing from Tab: Product and Place order.`;
+  clearSnippet();
+  $('#html-input').value = '';
+  updatePasteHelp();
+}
+
+$('#start').addEventListener('click', start);
+$('#restart').addEventListener('click', start);
+$('#exit').addEventListener('click', exit);
 $('#fail').addEventListener('click', () => { flow.failBroken(); renderStage(); });
-$('#repeat').addEventListener('click', () => { speaker.activate(); speaker.say($('#caption').textContent); });
+$('#return').addEventListener('click', () => lastControl?.focus({ preventScroll: true }));
+$('#repeat').addEventListener('click', () => speak($('#caption').textContent));
 $('#rate').addEventListener('change', event => speaker.setRate(event.target.value));
-// Count actual keydown events during a stage, including text entry and repeat events.
-// The Start activation is excluded; the fail/submit activation belongs to the stage it ends.
-document.addEventListener('keydown', () => flow.keydown(), true);
-challenge.addEventListener('focusin', event => { if (event.target.matches('input, select, textarea, button, [role], a[href], [tabindex]')) speaker.say(describeElement(event.target).utterance); });
-challenge.addEventListener('change', event => speaker.say(describeElement(event.target).utterance));
-challenge.addEventListener('input', event => speaker.say(describeElement(event.target).utterance));
+$('#sound').addEventListener('click', () => {
+  soundOn = !soundOn;
+  speaker.stop();
+  speaker.active = soundOn;
+  $('#sound').setAttribute('aria-pressed', String(soundOn));
+  $('#sound').textContent = soundOn ? 'Sound on' : 'Sound off';
+  $('#start').firstChild.textContent = `Start the broken version (${soundOn ? 'sound on' : 'captions only'}) `;
+  $('#speech-status').textContent = soundOn ? 'Sound on. Only local voices are used.' : 'Sound off. Captions only.';
+});
+// Preserve the core's real key counts, including the action that ends a stage.
+document.addEventListener('keydown', event => {
+  flow.keydown();
+  if (event.key === 'Escape' && ['broken', 'fixed'].includes(flow.stage)) {
+    event.preventDefault(); exit();
+  }
+}, true);
+challenge.addEventListener('focusin', event => {
+  lastControl = event.target;
+  speak(describeElement(event.target).utterance);
+});
+challenge.addEventListener('change', event => speak(describeElement(event.target).utterance));
+challenge.addEventListener('input', event => speak(describeElement(event.target).utterance));
+function reflectFocus() {
+  const inside = challenge.contains(document.activeElement);
+  $('#exercise').classList.toggle('control-focused', inside);
+  $('#focus-note').textContent = inside ? 'Keyboard focus is in the order form.' : 'Keyboard focus is on the exercise controls below.';
+}
+document.addEventListener('focusin', reflectFocus);
 setInterval(() => { if (flow.tick()) renderStage(); }, 250);
 
+function clearSnippet() {
+  speaker.stop();
+  analysis = null;
+  readIndex = 0;
+  $('#snippet-results').hidden = true;
+  $('#reading-order').replaceChildren();
+  $('#analysis-output').textContent = '';
+  $('#analysis-status').textContent = '';
+  $('#snippet-caption').textContent = '';
+  $('#next').disabled = true;
+  $('#previous-stop').disabled = true;
+}
+function updatePasteHelp() {
+  const empty = !$('#html-input').value.trim();
+  $('#analyze').disabled = empty;
+  $('#paste-help').textContent = empty ? 'Paste HTML to enable this button.' : 'Read the controls in their Tab order.';
+}
+$('#html-input').addEventListener('input', () => {
+  clearSnippet();
+  updatePasteHelp();
+});
+function readStop(index) {
+  if (!analysis?.sequence.length) return;
+  readIndex = index;
+  speak(analysis.sequence[index].utterance, { snippet: true });
+  $('#reading-order').querySelectorAll('button').forEach((button, i) => {
+    if (i === index) button.setAttribute('aria-current', 'true');
+    else button.removeAttribute('aria-current');
+  });
+  // Wrap in both directions so keyboard focus is never disabled beneath the user.
+  $('#navigation-help').textContent = `Control ${index + 1} of ${analysis.sequence.length}. Navigation wraps at each end.`;
+}
 $('#analyze').addEventListener('click', () => {
-  speaker.activate();
+  clearSnippet();
   try {
     const { root, warnings } = parseSafeFragment($('#html-input').value, document);
     analysis = { ...analyze(root), warnings };
-    readIndex = 0;
     $('#analysis-output').textContent = JSON.stringify(analysis, null, 2);
+    $('#analysis-status').textContent = analysis.sequence.length
+      ? `${analysis.sequence.length} keyboard ${analysis.sequence.length === 1 ? 'stop' : 'stops'} found. ${analysis.unnamed.length} unnamed ${analysis.unnamed.length === 1 ? 'control' : 'controls'}. ${analysis.unreachable.length} controls outside the Tab order.`
+      : 'No keyboard stops found. Add a native button or input, then try again.';
+    $('#snippet-results').hidden = false;
     $('#next').disabled = !analysis.sequence.length;
-    speaker.say(analysis.sequence[0]?.utterance || 'No sequential keyboard stops found.');
+    $('#previous-stop').disabled = !analysis.sequence.length;
+    $('#navigation-help').textContent = analysis.sequence.length ? '' : 'Add a keyboard control and analyze again to enable navigation.';
+    for (const [index, stop] of analysis.sequence.entries()) {
+      const li = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = stop.utterance;
+      button.addEventListener('focus', () => readStop(index));
+      button.addEventListener('click', () => readStop(index));
+      li.append(button);
+      $('#reading-order').append(li);
+    }
+    $('#warning-list').replaceChildren();
+    const notes = [...warnings, ...analysis.unnamed.map(item => `Unnamed ${item.role}: ${item.suggestion}`), ...analysis.unreachable.map(item => `Outside Tab order: ${item.role}. ${item.suggestion}`)];
+    for (const warning of notes) appendText($('#warning-list'), 'li', warning);
+    $('#warnings').hidden = !notes.length;
+    if (analysis.sequence.length) readStop(0);
+    else speak($('#analysis-status').textContent, { snippet: true });
   } catch (error) {
-    analysis = null;
-    $('#next').disabled = true;
+    clearSnippet();
+    $('#analysis-status').textContent = `${error.message} Shorten the snippet, then try again.`;
     $('#analysis-output').textContent = error.message;
-    speaker.say(error.message);
+    speak($('#analysis-status').textContent, { snippet: true });
   }
 });
 $('#next').addEventListener('click', () => {
-  if (!analysis?.sequence.length) return;
-  readIndex = (readIndex + 1) % analysis.sequence.length;
-  speaker.say(analysis.sequence[readIndex].utterance);
+  if (analysis?.sequence.length) readStop((readIndex + 1) % analysis.sequence.length);
 });
-
-try {
-  const sources = await Promise.all(['broken', 'fixed'].map(async name => {
-    const response = await fetch(`./fixtures/${name}.html`);
-    if (!response.ok) throw new Error(`Fixture ${name}: HTTP ${response.status}`);
-    return response.text();
-  }));
-  fragments = { broken: sources[0], fixed: sources[1] };
-  $('#start').disabled = false;
-  $('#stage').textContent = 'Stage: idle';
-} catch (error) { $('#stage').textContent = `Could not load bundled fixtures: ${error.message}`; }
-
-// Read-only inspection for automated tests. No input, storage, or external I/O API.
+$('#previous-stop').addEventListener('click', () => {
+  if (analysis?.sequence.length) readStop((readIndex - 1 + analysis.sequence.length) % analysis.sequence.length);
+});
+async function loadForms() {
+  $('#start').disabled = true;
+  $('#reload').hidden = true;
+  $('#start-help').textContent = 'Loading the two local forms…';
+  try {
+    const sources = await Promise.all(['broken', 'fixed'].map(async name => {
+      const response = await fetch(`./fixtures/${name}.html`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.text();
+    }));
+    fragments = { broken: sources[0], fixed: sources[1] };
+    reports = Object.fromEntries(Object.entries(fragments).map(([name, source]) => [name, analyze(parseSafeFragment(source, document).root)]));
+    $('#start').disabled = false;
+    $('#start-help').textContent = 'Sound plays when a local voice is available. Full captions are always shown.';
+  } catch {
+    $('#start-help').textContent = 'The local forms did not load. Start the local server, then reload the forms to enable Start.';
+    $('#intro-status').textContent = 'The exercise is not ready. Reload the local forms to try again.';
+    $('#reload').hidden = false;
+  }
+}
+$('#reload').addEventListener('click', async () => {
+  $('#intro-status').textContent = '';
+  await loadForms();
+  if (fragments) $('#start').focus();
+});
+await loadForms();
+// Read-only inspection; no storage, input injection, or external I/O.
 Object.defineProperty(window, 'practiceSnapshot', { value: () => ({ ...flow.snapshot(), captions: [...speaker.history] }) });

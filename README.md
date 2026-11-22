@@ -1,169 +1,156 @@
-# Hear the form — headless practice core
+# Blackout Form
 
-A local educational tool for students learning how control names and keyboard access affect an order form. It has plain HTML and JavaScript ES modules, a reusable analysis engine, a JSON CLI, and a deliberately minimal test page. No designed product UI is included.
+A local practice tool for students building their first web forms. Try a
+hidden, broken order form using your keyboard and full captions. Report
+that you cannot finish, complete the fixed form, then reveal the actual
+HTML changes and compare the two reading orders. Finally, paste your own
+HTML to explore its sequential keyboard order.
 
-This is **not a screen reader**, an accessibility certification, or a substitute for testing with NVDA, VoiceOver, other assistive technology, and people who use them. It is a bounded authoring exercise. No competition pages, Devpost pages, web searches, or external reference pages were consulted. npm packages and an attempted browser-binary download were the only external installation resources. Full W3C conformance, competition eligibility, and real assistive-technology behavior are **unverified**.
+**This is a developer testing exercise, not a simulation of blindness.**
+It is an educational approximation, not a real screen reader or a substitute
+for testing with one. No account, payment, real order, upload, analytics,
+external font service, or remote speech service is involved.
 
-## Run locally
+## Open the prototype
 
-Run commands from this `files/` directory. Node.js v26.13.0 and npm 11.20.0 were used in the recorded environment. Dependencies are pinned in `package-lock.json`.
+No build or dependency installation is needed to use the app.
 
 ```sh
-npm ci
-npm start
+cd <this repository folder>
+npm run serve
 ```
 
-Open `http://127.0.0.1:4173`. The server binds only to loopback and serves an explicit allowlist of local demo files. Opening `index.html` directly with `file://` is not supported because ES modules and local fixture loading need HTTP. There is no build step, CDN, framework, backend order processing, account, analytics, or AI call.
-
-For a usual Playwright installation:
+Open `http://127.0.0.1:4173`. If that port is occupied:
 
 ```sh
-npm run browser:install
+PORT=4183 npm run serve
+```
+
+Open `http://127.0.0.1:4183`. This second command was verified here; the
+first attempt at port 4173 failed because another process already used it.
+The Node server binds to loopback and serves only the app's allowlisted
+sources, fixtures, and fonts.
+
+Alternatively, from the same directory:
+
+```sh
+python3 -m http.server 4174 --bind 127.0.0.1
+```
+
+Open `http://127.0.0.1:4174`. This path was also verified. Python serves the
+whole working directory, so use it locally. Do not open `index.html` using
+`file://`: ES modules and the two local HTML loads need an HTTP server.
+
+## Keyboard walkthrough
+
+1. Tab to **Start the broken version (sound on)** and press Enter.
+2. The broken form starts at its unnamed quantity input. Type `2`, Tab,
+   then type `Alex`. Product and Place order cannot be reached with Tab.
+3. Tab to **I can't finish — try the fixed version**, then press Enter.
+   The failed attempt is recorded. A 60-second limit also records failure.
+4. Focus starts on Product in the fixed form. Press `N` for Notebook,
+   Tab, `2`, Tab, `Alex`, Tab, Enter. Arrow keys also select native options.
+5. The surface turns light. Compare the real source lines, actual elapsed
+   time and key counts, and the initial reading orders for both fixtures.
+6. Tab to the snippet editor, type or paste HTML, Tab, Enter. Tab through
+   the generated reading buttons; Shift + Tab goes back. Previous/Next
+   buttons also navigate and wrap at the ends.
+
+Escape exits either exercise and returns focus to Start. Tab can leave
+the form for exercise controls and settings; there is no focus trap.
+**Return to the form** restores focus to the last order control. The
+caption frame indicates focus inside the hidden form, without revealing
+any field boundaries. All captions in the active attempt remain available
+under **All captions from this attempt**.
+
+Sound and reading speed are available in the footer. Turn sound off for
+captions only. Speech uses only voices reporting `localService === true`.
+Missing or failed local speech leaves full captions available. The tested
+headless Chromium had no local voice: **actual audible output is unverified**.
+Use of real screen readers and mobile software keyboards is also unverified.
+
+## Implementation
+
+- Plain `index.html`, `styles.css`, and `demo.mjs` ES module. No bundler.
+- **Unchanged core:** `core/flow.mjs`, `announce.mjs`, `speech.mjs`,
+  `sanitize.mjs`, `diff.mjs`, and both order fixtures are preserved.
+- `PracticeFlow` remains responsible for timing, key counts, outcomes and
+  order. `Speaker` still owns caption-first, local-only speech. The page
+  adds the sound toggle, presentation, focus management and snippet UI.
+- `changedLines()` compares the actual fixture sources; no example diff
+  or invented completion time is substituted. The 25-second text is only
+  an aim in step 2. Results always use this session's recorded time.
+- The fixed fixture uses native labels and visible button text, not
+  `aria-label`. A clearly separate snippet example shows `aria-label`.
+- Pasted markup goes through the supplied inert sanitizer and is never
+  inserted into the live page. Names, warnings and readings use text nodes.
+- UI state and measurements are in memory only. Reloading clears them.
+- Three DejaVu font files and their redistribution notice are bundled in
+  `assets/fonts/`. No font requests leave the local server.
+- A Content Security Policy is present both in HTML (for Python serving)
+  and in the Node server response. No service worker or storage is used.
+
+## Design and verification
+
+[DESIGN.md](DESIGN.md) was written before implementation. [FLOW.md](FLOW.md)
+records the per-stage content/action table and the first-use checklist.
+[REPORT.md](REPORT.md) is the delivery report in Japanese, with commands,
+counts, changes, deliberate reference differences, and limitations.
+[Screenshot index](files/screens/INDEX.md) lists all 13 PNGs.
+
+The original tests are retained. The browser test's initial focus path was
+updated for the primary Start button; its six focus/caption comparisons,
+fixture audits, failure/completion checks, source comparison, and hostile
+paste/privacy assertions remain. `tests/ui.mjs` adds nine end-to-end
+scenarios, including keyboard-only full paths at both requested widths.
+
+```sh
 npm test
+# Individual suites:
+npm run test:names
+npm run test:cli
+npm run test:core
+npm run test:browser
+npm run test:ui
 ```
 
-Browser installation did **not** finish in the supplied environment; the actual fallback used here is documented below. On a machine with an existing Chromium binary, set `CHROMIUM_EXECUTABLE_PATH` to its executable when running browser tests.
+The provided local dependencies were used. An offline `npm ci` attempt
+failed on an uncached `xmlchars` package; no network installation was
+made. The matching existing local dependencies were copied instead. A
+fresh development checkout needs the packages in `package-lock.json`.
+Runtime serving needs none of these test dependencies.
 
-CLI example:
-
-```sh
-node cli.mjs announce fixtures/snippets/labels.html --json
-```
-
-This returns `Quantity, edit text` followed by `Place order, button`. An error goes to stderr as JSON with exit code 1. Successful analysis exits 0 even if unnamed controls are found; inspect `unnamed` and `unreachable` to build your own checks.
-
-## Modules and integration
-
-- `core/announce.mjs`: shared DOM analysis for the browser and CLI. Exports `analyze(root)`, `tabOrder(root)`, `describeElement(element)`, `computeName(element)`, `computeDescription(element)`, and state/role helpers. The engine has no third-party runtime dependency. `dom-accessibility-api` is imported only by the comparison tests.
-- `core/sanitize.mjs`: `parseSafeFragment(html, document)` returns a detached allowlisted tree and removal warnings. Both CLI input and pasted HTML go through this function. Trusted bundled fixtures are the only HTML inserted into the live challenge.
-- `core/speech.mjs`: `Speaker` writes captions immediately, cancels earlier speech, and requests speech only after `activate()` is called by a user action. `setRate()` clamps the rate to 0.5–2.0. Only voices reporting `localService === true` are used; remote or unclassified voices are refused. Missing voices/API, exceptions, speech errors, or no start event leave readable captions. Muted speakers cannot be detected, so captions are always retained. The next reading checks the current voice list again.
-- `core/flow.mjs`: `PracticeFlow` owns `idle → broken → fixed → comparison`, timings, key counts, failure reasons, and restart. It has an injectable monotonic clock for deterministic tests.
-- `core/diff.mjs`: compares the actual fixture sources using a line-based longest common subsequence and returns changed lines with source line numbers.
-- `fixtures/broken.html` and `fixtures/fixed.html`: the same four-field task. Broken product selection and order activation are excluded from sequential keyboard navigation. The broken order control is a custom click-only element, and the inputs lack labels. The fixed version uses labels and native controls.
-- `demo.mjs` and `index.html`: minimal integration, captions, speed selection, dark challenge area, pasted-HTML analysis, and source-line comparison. Replace this presentation layer for the eventual product.
-- `cli.mjs`: local file input using jsdom without script execution or a resource loader. No AI service is used; remediation messages are fixed rules.
-
-Example embedding:
-
-```js
-import { analyze, describeElement } from './core/announce.mjs';
-import { parseSafeFragment } from './core/sanitize.mjs';
-
-const { root, warnings } = parseSafeFragment(htmlString, document);
-const report = { ...analyze(root), warnings };
-// Do not append root into the live page.
-// For your own trusted live control:
-const announcement = describeElement(control).utterance;
-```
-
-`analyze()` returns `schemaVersion`, `sequence`, `unnamed`, `unreachable`, `elements`, and `limitations`. Each sequence entry contains order, an element identity, tabindex, name, role, description, states, and the assembled utterance. Static headings, images, and fieldsets appear in `elements`; they do not become artificial Tab stops. A presentational image with `alt=""` is not flagged as unnamed. Suggestions do not edit source or guess missing text.
-
-## Supported model
-
-The bounded AccName-style precedence is valid `aria-labelledby` references, nonempty `aria-label`, native naming such as associated labels / alt / legend / button values, content for supported roles, then title. ID references preserve reference order and use cycle guards. Description references use `aria-describedby`, then `aria-description`, then title with the duplicate-title exception below.
-
-Supported native semantics include headings, links with href, button, common input types and labels, select/options, textarea, image alt, and fieldset/legend. Explicit roles include button, link, textbox, searchbox, checkbox, radio, switch, combobox, listbox, slider, spinbutton, heading, img, group, radiogroup, menuitem variants, option, tab, treeitem, and several landmark/status roles. Recognizing a role does not implement its interaction pattern.
-
-Sequential order sorts positive tabindex values first, then zero/native stops in document order. Negative tabindex, disabled controls, disabled fieldset descendants except the first legend, hidden content and inert content are excluded. A named radio group contributes its checked member, or its first member as an approximation. `aria-hidden` alone does not remove a real keyboard stop. State text includes required, disabled, readonly, checked/mixed, expanded, pressed, selected, invalid, heading level and values. Password values are replaced by `protected`.
-
-## Exercise and measurements
-
-Press Start with Enter. Use Tab and typing to attempt the target order: Notebook, quantity 2, customer name Alex. Captions and instructions stay visible while the form controls are darkened using opacity; the controls remain focusable. In the broken version, Tab reaches only quantity and customer, then the “Cannot finish” action. That action records `user-could-not-complete`; 60 seconds without completion records `time-limit`. The keyboard test checks the inaccessible controls and unsuccessful attempt before explicitly reporting failure. It does not claim an exhaustive proof against all browser/assistive-technology interaction modes.
-
-In the fixed version, focus starts on Product; type `n`, Tab, `2`, Tab, `Alex`, Tab, Enter. The demo validates all three exact target values before declaring an order complete. It then reveals the fixed form and pairs the actual changed HTML lines. Measurements are in-memory only and reset on restart or page reload.
-
-Elapsed time uses `performance.now()` and is reported in seconds to three decimals. Key counts are actual document `keydown` events during each challenge, including typing and repeated keys. Start activation is excluded; the fail/submit key belongs to the stage it ends. Keys used in other page controls during a challenge also count. The timings below measure automated input, **not student performance** or usability improvement.
-
-## Recorded commands and results
-
-The final aggregate command exited **0**. Its complete output is [results/all-tests.log](results/all-tests.log); the final structured reports are [names.json](results/names.json), [cli.json](results/cli.json), and [browser.json](results/browser.json). Earlier standalone logs retain their own run's timings. Environment versions are in [environment.json](results/environment.json).
+Tests use an installed Playwright Chromium when available, then look for
+an existing local Chromium cache. They never download a browser. To select
+an installed executable explicitly:
 
 ```sh
 CHROMIUM_EXECUTABLE_PATH=/path/to/chromium npm test
 ```
 
-That path is specific to the supplied environment, not a portable dependency. Recorded browser: Chromium **156.0.8078.4**, headless, controlled by Playwright **1.58.2**. axe-core **4.11.0**, dom-accessibility-api **0.7.1**, jsdom **27.4.0**.
+The recorded environment used Node 26.13.0, Playwright 1.58.2 and Chromium
+156.0.8078.4. See `results/environment.json`, `results/all-tests.log`,
+`results/browser.json`, `results/ui.json`, and `results/serve.json`.
 
-| Check / command | Measured result | Status |
-| --- | --- | --- |
-| `npm run test:names` | Names 55/56; descriptions 55/56; both match 54/56 | Ran; 2 documented differences |
-| `npm run test:cli` | 7/7 HTML fixtures; missing file exits 1 | Passed |
-| `npm run test:core` | 14 tests, 14 passed, 0 failed | Passed |
-| `npm run test:browser` with the executable override above | Fixed axe violations 0, incomplete 0; broken 3 violation IDs / 4 affected elements | Passed |
-| Same browser command, keyboard exercise | Fixed completes; broken does not; 6/6 focus captions match; 5 diff rows | Passed |
-| Same browser command, hostile HTML paste | 0 new requests; 0 external page requests; 0 pasted controls in live DOM; script not executed | Passed for this fixture |
-| Actual audible speech | Status: `Captions only — no local voice available` | No audible output verified |
+| Check | Current result |
+| --- | --- |
+| Name/description comparisons | 56 cases; 54 complete matches; 2 existing documented differences; no new mismatch |
+| CLI | 7/7 fixtures passed; missing input exits 1 as expected |
+| Core | 14/14 tests passed |
+| Existing browser integration | 6/6 focus/caption comparisons; fixed completed; broken failed; 5 diff rows |
+| New UI scenarios | 9/9 passed at the final run |
+| UI axe audits | 10 states audited; no unexpected violations; intentional broken fields retain 3 violation IDs |
+| UI privacy observation | 0 external requests; hostile paste triggers 0 requests |
+| Screenshots | 13 PNGs; eight exact viewport captures plus five full-page captures |
 
-The core tests cover ordering, radio/fieldset behavior, hidden versus inert, unnamed/unreachable detection, password redaction, hostile input/size limits, transition timing and timeout, speech activation/rate/fallback/stale callbacks, local-only voices, and source-line pairing. Speech error/start/timeout paths are tested with doubles, not actual audio hardware.
+axe leaves decorative symbol contrast for review. The tests record actual
+foreground/background contrast for those symbols (minimum 6.19:1 in the
+recorded run). This does not constitute an accessibility certification.
+Screenshots show measured automated input times, not student performance.
 
-Final automated stage records from `browser.json`:
-
-| Stage | Outcome | Seconds | Keydown events |
-| --- | --- | ---: | ---: |
-| Broken | Failed, user-could-not-complete | 0.057 | 9 |
-| Fixed | Completed, valid-order | 0.046 | 10 |
-
-The browser challenge uses only `keyboard.press` and `keyboard.type`, with Tab, Enter, and text keys. It does not use click, programmatic focus, fill, selectOption, or DOM value assignment to solve either form. The page itself moves focus when entering stages. The separate hostile-paste test uses fill/click; it is not part of the keyboard-only completion claim.
-
-The six compared focus captions are recorded verbatim in `browser.json`, including `edit text, required` for each broken input and `Quantity, edit text, required`, `Customer name, edit text, required`, and `Place order, button` in the fixed version. Full caption history includes value changes.
-
-### Name/description differences (not counted as matches)
-
-| Fixture | This implementation | Installed oracle | Reason |
-| --- | --- | --- | --- |
-| `<input title="Email">` | Name `Email`, description empty | Name `Email`, description `Email` | Training model suppresses a duplicate title description. |
-| Hidden reference containing a separately hidden inner span | Name `Outer inner` | Name `Outer` | Model includes the full subtree of a directly referenced hidden node; oracle omits the inner hidden span. |
-
-All 56 exact HTML inputs, both outputs, and explanations are in `results/names.json` and `tests/name-cases.mjs`. The two exact known differences are allowed by the regression runner; new differences fail it. Exit code 0 does **not** mean 56/56 equivalence. No external standards text was retrieved to adjudicate these two differences; complete W3C conformance remains unverified.
-
-### axe details
-
-Both raw fixtures were tested in the same full document wrapper with lang, title, main, and h1. `axe.run()` used its default rules; no rules were disabled. This measures the visible fixtures, not every future product screen.
-
-| Broken violation ID | Affected elements |
-| --- | ---: |
-| `aria-command-name` | 1: `#place-order` |
-| `label` | 2: `#quantity`, `#customer` |
-| `select-name` | 1: `#product` |
-
-Broken also has **1 incomplete rule**, `color-contrast`, affecting 1 element; this is not counted as a violation or declared a pass. Fixed has **0 violations and 0 incomplete rules**. Full axe output, including targets and failure summaries, is in `results/axe-broken-full.json` and `results/axe-fixed-full.json`. Keyboard reachability is checked separately; zero axe violations alone does not prove accessibility.
-
-### CLI fixture executions
-
-`npm run test:cli` spawns each exact command below and saves its complete stdout under `results/cli-*.json`.
-
-| Command | Tab stops | Unnamed | Unreachable | Exit |
-| --- | ---: | ---: | ---: | ---: |
-| `node cli.mjs announce fixtures/snippets/labels.html --json` | 2 | 0 | 0 | 0 |
-| `node cli.mjs announce fixtures/snippets/unnamed.html --json` | 2 | 2 | 1 | 0 |
-| `node cli.mjs announce fixtures/snippets/tabindex.html --json` | 3 | 1 | 1 | 0 |
-| `node cli.mjs announce fixtures/snippets/references.html --json` | 1 | 0 | 0 | 0 |
-| `node cli.mjs announce fixtures/snippets/states.html --json` | 3 | 0 | 0 | 0 |
-| `node cli.mjs announce fixtures/snippets/static.html --json` | 2 | 0 | 0 | 0 |
-| `node cli.mjs announce fixtures/snippets/unsafe.html --json` | 2 | 0 | 0 | 0 |
-
-The unnamed entry in `tabindex.html` is a disabled unlabeled input: it remains a naming finding but is not a Tab stop. The negative-tabindex button is reported as unreachable from sequential Tab; this does not claim it is unreachable by every possible interaction method.
-
-### Installation and failures retained
-
-- `npm install --no-audit --no-fund` succeeded: output reports 49 packages added. See `results/npm-install.log`.
-- `npm run browser:install` failed: unsupported platform `ubuntu26.04-x64`. See `results/browser-install.log`.
-- `PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04 npm run browser:install` failed because the override omitted the architecture suffix. See `results/browser-install-retry.log`.
-- `PLAYWRIGHT_BROWSERS_PATH=.cache/ms-playwright PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64 npm run browser:install` downloaded to 100% but did not produce a completed installation before being interrupted (exit 130). See `results/browser-install-retry-x64.log`. It is **not** counted as a successful install; the incomplete generated cache was removed.
-- The first browser test could not launch because the expected newly installed executable did not exist. `results/browser-initial.*` retain that result. Using the existing executable enabled the real browser tests above.
-- An initial core test failed because jsdom discarded an inline CSS declaration list containing a URL, losing `display:none`. The sanitizer now extracts only the two supported visibility declarations; the final regression passes. See `results/core-initial.log` and the final aggregate log.
-- The first launched browser test exposed an unbound native timer method that left captions at `Ready.`. The timer callbacks now call through `globalThis`. See `results/browser-caption-failure.*`; the final 6 caption comparisons pass.
-- The initial name comparison failed on the two differences documented above. They remain visible as known differences, not claimed matches. See `results/names-initial.log`.
-- A one-off environment metadata command using `require('dom-accessibility-api/package.json')` failed because that subpath is not exported. `node tests/environment.mjs` instead reads installed metadata as files and succeeds; see `results/environment.log`.
-
-## Privacy and boundaries
-
-Analysis uses local DOM objects and keeps pasted HTML detached. Scripts, frames, event handlers, URL-bearing attributes, active/unsupported elements, and general CSS are removed. Links receive an inert local placeholder. Removal warnings are returned. There is no storage, upload, form submission, or logging of user input to a server. Demo fixture/module requests are local HTTP GETs. The observed browser privacy test made no external request; it is evidence for the tested case, not a formal security audit.
-
-Web Speech only receives text when a voice reports itself as local. Voice implementation behavior beyond that browser flag is unverified. Output varies by browser, installed voice, language and platform. Actual audio, Safari, Firefox, mobile browsers, NVDA and VoiceOver were **not tested**.
-
-Only the documented HTML subset is modeled. Unsupported areas include Shadow DOM, iframe navigation, virtual/browse cursors, CSS-generated content, SVG naming, full CSS layout/cascade, browser-specific radio navigation, full ARIA role conflict resolution, complex composite-widget arrow-key behavior, and all AccName edge cases. Sanitized input retains only simple `display`/`visibility` hiding declarations, not arbitrary stylesheet semantics. Hidden ancestors and visibility inheritance are approximated. Input types such as date/color/file and the password role are approximations; they are not an OS accessibility tree. Group context is exposed as an element rather than simulating every screen reader's group-entry announcement.
-
-The app caps pasted input at 100,000 characters, 4,000 nodes, and nesting depth 80; CLI file input also has a 400,000-byte pre-read bound. The local rule-based suggestions need human wording and review. Labels and tabindex alone cannot supply missing keyboard behavior. No claim is made about acceptance by a hackathon or any inaccessible external requirements.
-
-The core is ready to connect to a product UI. Remaining work before public release: build that UI, test actual local speech and real assistive technology, resolve or accept the documented model differences, and verify deployment/browser-installation behavior on the target machine.
+The bounded name model still has its original documented limits: no full
+browser accessibility tree, composite widget navigation, Shadow DOM or
+iframe model. See [CORE_REFERENCE.md](CORE_REFERENCE.md) for the supplied
+core documentation. Its old result tables are historical, not current
+prototype claims. No web search, competition page, Devpost page or external
+application was accessed for this implementation.

@@ -3,10 +3,10 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, extname, sep } from 'node:path';
 const root = fileURLToPath(new URL('.', import.meta.url));
-const types = { '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8' };
+const types = { '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.ttf': 'font/ttf' };
 export function makeServer() {
   return createServer(async (req, res) => {
-    res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'");
+    res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'");
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cache-Control', 'no-store');
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); res.end(); return; }
@@ -15,7 +15,7 @@ export function makeServer() {
       const relative = pathname === '/' ? 'index.html' : pathname.slice(1);
       const path = resolve(root, relative);
       // Serve only demo sources and fixtures, never dependencies, logs or arbitrary files.
-      if (!path.startsWith(root + (root.endsWith(sep) ? '' : sep)) || !/^(index\.html|demo\.mjs|core\/[a-z-]+\.mjs|fixtures\/(broken|fixed)\.html)$/.test(relative)) throw new Error('Not public');
+      if (!path.startsWith(root + (root.endsWith(sep) ? '' : sep)) || !/^(index\.html|styles\.css|demo\.mjs|assets\/fonts\/DejaVuSans(?:-Bold|Mono)?\.ttf|core\/[a-z-]+\.mjs|fixtures\/(broken|fixed)\.html)$/.test(relative)) throw new Error('Not public');
       const body = await readFile(path);
       res.writeHead(200, { 'Content-Type': types[extname(path)] || 'text/plain' });
       res.end(req.method === 'HEAD' ? undefined : body);

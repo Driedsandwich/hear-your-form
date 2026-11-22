@@ -1,0 +1,97 @@
+[
+  {
+    "file": "core/diff.mjs",
+    "unchanged": true,
+    "sha256": "a4e65bcf7f8a91042a6bc8a1868961ee66b3ebfe51cf0e0c15600602e749c34d"
+  },
+  {
+    "file": "core/announce.mjs",
+    "unchanged": true,
+    "sha256": "fa001cf124ed45953f65903ad934d57d6d02231c0e981adea13739d6b30be1d5"
+  },
+  {
+    "file": "core/sanitize.mjs",
+    "unchanged": true,
+    "sha256": "878b4a1947e9b8d7965a5c2f25e69acfa939a9c6238cb6bcd3770ecc84175831"
+  },
+  {
+    "file": "core/speech.mjs",
+    "unchanged": true,
+    "sha256": "552ba56f371b77b05b5c84a01671596e24d892981b5e252f08e34b49ed041b55"
+  },
+  {
+    "file": "core/flow.mjs",
+    "unchanged": true,
+    "sha256": "db5aab85417fb04a8be21c2cc851a6011f7cf9b8de3367a15c6093db8354ad5c"
+  },
+  {
+    "file": "fixtures/broken.html",
+    "unchanged": true,
+    "sha256": "91e36e1eb291acb793bb5c1662fc7fe919d32db4dd5cb380c2d74a6918f84e44"
+  },
+  {
+    "file": "fixtures/fixed.html",
+    "unchanged": true,
+    "sha256": "3770ca39339d6fa6d1037bd0f6aa213103425bdc3637852cb9727e2563ea4dcb"
+  },
+  {
+    "file": "fixtures/snippets/labels.html",
+    "unchanged": true,
+    "sha256": "a9e8d07a8df5fafb4b7aa2d38cd2f335b8a43dd62e762482cf0b1939c71a04c8"
+  },
+  {
+    "file": "fixtures/snippets/unsafe.html",
+    "unchanged": true,
+    "sha256": "d4632bbd590204bdb41f15539d1da20e93b49189314272f39bbc3d463dc30376"
+  },
+  {
+    "file": "fixtures/snippets/unnamed.html",
+    "unchanged": true,
+    "sha256": "5b266465202014c6c2f59e89e3eafa94b80ee60039394d5be2be5d574f187b3c"
+  },
+  {
+    "file": "fixtures/snippets/static.html",
+    "unchanged": true,
+    "sha256": "330a32497c5c8594f0798ec0b2969780e326c2c63eebf6105db0315c08d6cf24"
+  },
+  {
+    "file": "fixtures/snippets/states.html",
+    "unchanged": true,
+    "sha256": "f326c4536bacbd06e35394afc0bef158713c69c25c8e515024aff44ed8b2f8d5"
+  },
+  {
+    "file": "fixtures/snippets/tabindex.html",
+    "unchanged": true,
+    "sha256": "eb05b792c5e8bbe23fec60edc4b1c2c02b03af477d513a84f32ac30ba78621b4"
+  },
+  {
+    "file": "fixtures/snippets/references.html",
+    "unchanged": true,
+    "sha256": "5c115b4e0a0845a5c3d854f6d053e1f3b765357354618477308739c14f95027a"
+  },
+  {
+    "file": "tests/core.test.mjs",
+    "unchanged": true,
+    "sha256": "d9f06550a0853e7b3dd0dc09c598a1df10708ee7d14a4f70fa9bd7934b7b4bdb"
+  },
+  {
+    "file": "tests/name-cases.mjs",
+    "unchanged": true,
+    "sha256": "0d436196c35b472168a86de880cad2a75284ab0eb231dae43e8e4e51a4a9d2d3"
+  },
+  {
+    "file": "tests/names.mjs",
+    "unchanged": true,
+    "sha256": "afb41523df2ff28d33c722286dec80424ace80df2fce0891974487d2ba08ec40"
+  },
+  {
+    "file": "tests/cli.mjs",
+    "unchanged": true,
+    "sha256": "6b92b6f1267bb87ddeae1bcf3c32cdc680d9b4bd7a799b94547c69094ef0e6d7"
+  },
+  {
+    "file": "package-lock.json",
+    "unchanged": true,
+    "sha256": "994193f6369575a6d849203bae27d41fed8df326e9f795cc9cd82378ece790c2"
+  }
+]

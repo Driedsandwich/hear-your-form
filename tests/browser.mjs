@@ -3,6 +3,7 @@ import { readFile, writeFile, access } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { makeServer } from '../server.mjs';
+import { chromiumExecutable } from './chromium.mjs';
 try { await access('.cache/ms-playwright'); process.env.PLAYWRIGHT_BROWSERS_PATH ??= resolve('.cache/ms-playwright'); } catch {}
 const { chromium } = await import('playwright');
 const require = createRequire(import.meta.url);
@@ -13,7 +14,9 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 let browser;
 const report = { command: `${process.env.CHROMIUM_EXECUTABLE_PATH ? `CHROMIUM_EXECUTABLE_PATH=${process.env.CHROMIUM_EXECUTABLE_PATH} ` : ''}npm run test:browser`, axe: {}, keyboard: {}, privacy: {}, browser: null };
 try {
-  browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined });
+  const executablePath = await chromiumExecutable();
+  browser = await chromium.launch({ headless: true, executablePath });
+  report.executablePath = executablePath;
   report.browser = browser.version();
   report.executableOverride = process.env.CHROMIUM_EXECUTABLE_PATH || null;
   for (const variant of ['broken', 'fixed']) {
@@ -44,8 +47,8 @@ try {
     if (expectedCaption) assert.equal(text, expectedCaption);
   }
   // No click(), focus(), fill(), selectOption() or DOM value mutation in the challenge.
-  await page.keyboard.press('Tab'); assert.equal(await focused(), 'rate');
   await page.keyboard.press('Tab'); assert.equal(await focused(), 'start');
+  assert.equal(await page.locator('#rate').inputValue(), '1');
   await page.keyboard.press('Enter');
   await observe('quantity', 'edit text, required');
   await page.keyboard.type('2');

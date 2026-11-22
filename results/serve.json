@@ -1,0 +1,25 @@
+{
+  "initialDefaultPortAttempt": "npm run serve failed: port 4173 already in use. Retried with PORT=4183.",
+  "results": [
+    {
+      "command": "PORT=4183 npm run serve",
+      "origin": "http://127.0.0.1:4183",
+      "title": "Blackout Form — hear the difference",
+      "stage": "broken",
+      "caption": "edit text, required",
+      "fontsLoaded": true,
+      "requests": 12,
+      "externalRequests": 0
+    },
+    {
+      "command": "python3 -m http.server 4174 --bind 127.0.0.1",
+      "origin": "http://127.0.0.1:4174",
+      "title": "Blackout Form — hear the difference",
+      "stage": "broken",
+      "caption": "edit text, required",
+      "fontsLoaded": true,
+      "requests": 12,
+      "externalRequests": 0
+    }
+  ]
+}

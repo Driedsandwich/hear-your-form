@@ -1,0 +1,67 @@
+[
+  {
+    "file": "desktop-01-start.png",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "file": "desktop-02-broken.png",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "file": "desktop-03-fixed.png",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "file": "desktop-04-results-full.png",
+    "width": 1440,
+    "height": 1562
+  },
+  {
+    "file": "desktop-04-results.png",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "file": "desktop-05-snippet.png",
+    "width": 1440,
+    "height": 2001
+  },
+  {
+    "file": "mobile-01-start-full.png",
+    "width": 390,
+    "height": 1161
+  },
+  {
+    "file": "mobile-01-start.png",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "file": "mobile-02-broken.png",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "file": "mobile-03-fixed.png",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "file": "mobile-04-results-full.png",
+    "width": 390,
+    "height": 2801
+  },
+  {
+    "file": "mobile-04-results.png",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "file": "mobile-05-snippet.png",
+    "width": 390,
+    "height": 3326
+  }
+]
