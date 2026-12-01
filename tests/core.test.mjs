@@ -79,6 +79,26 @@ test('speech captions before activation, then speaks the identical text at chose
   assert.equal(spoken[0].text, caption.textContent); assert.equal(spoken[0].rate, 1.5);
   spoken[0].onstart(); assert.match(status.textContent, /Speech started/); speaker.stop();
 });
+test('speed changes restart current audio without duplicating its caption', () => {
+  const { speaker, caption, spoken, status } = speechHarness();
+  speaker.activate();
+  speaker.say('Quantity, edit text');
+  spoken[0].onstart();
+  speaker.setRate(1.5);
+  assert.deepEqual(spoken.map(({ text, rate }) => [text, rate]), [
+    ['Quantity, edit text', 1], ['Quantity, edit text', 1.5]
+  ]);
+  assert.equal(caption.textContent, 'Quantity, edit text');
+  assert.deepEqual(speaker.history, ['Quantity, edit text']);
+  spoken[0].onend();
+  assert.match(status.textContent, /Speech requested/);
+  spoken[1].onend();
+  speaker.setRate(2);
+  assert.equal(spoken.length, 2);
+  speaker.say('Place order, button');
+  assert.equal(spoken[2].rate, 2);
+  speaker.stop();
+});
 test('speech missing API, zero voices, thrown errors and onerror keep captions', () => {
   for (const synth of [null, { cancel() {}, getVoices: () => [] }, { cancel() {}, getVoices() { throw new Error('blocked'); } }]) {
     const { speaker, caption, status } = speechHarness({ synth });

@@ -1,9 +1,9 @@
 {
-  "name": "hear-the-form-core",
+  "name": "blackout-form",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Blackout Form \u2014 local keyboard and caption practice in accessible HTML",
+  "description": "Local keyboard and caption practice in accessible HTML",
   "scripts": {
     "start": "node server.mjs",
     "browser:install": "playwright install chromium",
@@ -11,14 +11,16 @@
     "test:cli": "node tests/cli.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:core": "node --test tests/core.test.mjs",
-    "test": "npm run test:names && npm run test:cli && npm run test:core && npm run test:browser && npm run test:ui",
+    "test": "npm run test:names && npm run test:cli && npm run test:core && npm run test:browser && npm run test:ui && npm run test:static",
     "serve": "node server.mjs",
-    "test:ui": "node tests/ui.mjs"
+    "test:ui": "node tests/ui.mjs",
+    "test:static": "node tests/static.mjs"
   },
   "devDependencies": {
     "axe-core": "4.11.0",
     "dom-accessibility-api": "0.7.1",
     "jsdom": "27.4.0",
     "playwright": "1.58.2"
-  }
+  },
+  "license": "MIT"
 }

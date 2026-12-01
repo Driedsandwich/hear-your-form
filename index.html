@@ -5,22 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A local keyboard and caption exercise in accessible HTML. Free, no account, no data sent.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Blackout Form — hear the difference</title>
+  <title>Keyboard and captions form practice</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css">
-  <script type="module" src="demo.mjs"></script>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./demo.js"></script>
 </head>
 <body>
 <div class="page-shell">
   <header class="site-header">
-    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><h1>Blackout Form</h1></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><h1 id="product-name">Blackout Form</h1></div>
     <p class="local-note"><span aria-hidden="true">↳</span> A small exercise in accessible HTML</p>
   </header>
   <nav class="progress" aria-label="Exercise progress">
     <ol>
       <li class="step current" aria-current="step"><span class="step-number">1</span><span><strong>Broken version</strong><small class="step-state">Current</small></span></li>
-      <li class="step"><span class="step-number">2</span><span><strong>Fixed version</strong><small class="step-state">Next</small></span></li>
-      <li class="step"><span class="step-number">3</span><span><strong>See the difference</strong><small class="step-state">Next</small></span></li>
+      <li class="step"><span class="step-number">2</span><span><strong>Fixed version</strong><small class="step-state">After step 1</small></span></li>
+      <li class="step"><span class="step-number">3</span><span><strong>See the difference</strong><small class="step-state">After step 2</small></span></li>
     </ol>
   </nav>
   <main id="main">
@@ -103,7 +103,7 @@
   </main>
   <footer>
     <div class="keyboard-guide"><strong>Keyboard</strong><span><kbd>Tab</kbd> Next control</span><span><kbd>Shift + Tab</kbd> Previous control</span><span><kbd>Enter</kbd> Activate button</span><span><kbd>Esc</kbd> Exit exercise</span></div>
-    <div class="settings"><div class="audio-settings"><button id="sound" class="button sound-button" aria-pressed="true">Sound on</button><label for="rate">Reading speed</label><select id="rate"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><span id="speech-status" role="status">Sound starts after you press Start.</span></div><p>Full captions stay on.</p></div>
+    <div class="settings"><div class="audio-settings"><button id="sound" class="button sound-button" aria-pressed="true" aria-describedby="settings-help">Sound on</button><label for="rate">Reading speed</label><select id="rate" aria-describedby="settings-help"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><span id="speech-status" role="status">Sound starts after you press Start.</span></div><p id="settings-help">Change sound and speed anytime, including before Start. Sound off and speed changes apply immediately.</p></div>
     <p class="limit">An approximation for learning. Not a real screen reader or a substitute for testing with one.</p>
   </footer>
   <noscript><p class="disclaimer">JavaScript is off. Turn it on and reload to start this local exercise.</p></noscript>

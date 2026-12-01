@@ -1,0 +1,32 @@
+Product name locations
+Paths and line numbers are relative to the repository root.
+
+Live app and public metadata
+index.html:16           Visible heading and the browser title's source name.
+index.html:8            Generic title while JavaScript loads or is disabled.
+demo.js:8               Browser title derived from the heading.
+README.md:1             Public README heading.
+package.json:2          npm identifier, in lowercase with a hyphen.
+package-lock.json:2     Lockfile npm identifier.
+package-lock.json:8     Root package identifier in the lockfile.
+
+The heading is the only literal name in the live app. A case-insensitive
+search for either the display name or its hyphenated npm form finds the
+text occurrences. Use spaces for display text and a hyphen for npm metadata.
+
+Historical text
+DESIGN.md:1                           Original design heading.
+CORE_REFERENCE.md:5                   Earlier core working title.
+results/browser-install-retry.log:2   Earlier npm identifier.
+results/browser-install.log:2         Earlier npm identifier.
+results/cli.log:2                     Earlier npm identifier.
+results/core.log:2                    Earlier npm identifier.
+results/names-initial.log:2           Earlier npm identifier.
+results/names.log:2                   Earlier npm identifier.
+results/serve.json:7                  Captured browser title.
+results/serve.json:17                 Captured browser title.
+results/ui.log:1                      Earlier npm identifier.
+
+Historical screenshots
+The PNG captures listed in files/screens/INDEX.md show the heading as
+image pixels. They have no searchable text lines.

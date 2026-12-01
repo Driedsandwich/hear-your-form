@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 const fixtures = [
   ['labels', ['q', 'order'], 0], ['unnamed', ['q', 'order'], 2], ['tabindex', ['one', 'two', 'zero'], 1], ['references', ['customer'], 0], ['states', ['gift', 'expand', 'count'], 0], ['static', ['note', 'product'], 0], ['unsafe', ['safe', 'link'], 0]
 ];
@@ -21,6 +21,22 @@ for (const [name, order, unnamed] of fixtures) {
 const invalid = spawnSync(process.execPath, ['cli.mjs', 'announce', 'does-not-exist.html', '--json'], { encoding: 'utf8' });
 assert.equal(invalid.status, 1);
 assert.ok(JSON.parse(invalid.stderr).error);
-const report = { command: 'npm run test:cli', passed: results.length, total: fixtures.length, missingFileExitCode: invalid.status, results };
+const jsonArgs = ['cli.mjs', 'announce', '-', '--json'];
+const html = await readFile('fixtures/snippets/labels.html', 'utf8');
+const stdin = spawnSync(process.execPath, jsonArgs, { encoding: 'utf8', input: JSON.stringify({ html }) });
+assert.equal(stdin.status, 0, stdin.stderr);
+assert.equal(stdin.stdout, await readFile('results/cli-labels.json', 'utf8'));
+const invalidJsonInputs = [
+  ['{', /JSON/],
+  ['{"html":2}', /"html" string/],
+  [' '.repeat(1_000_001), /1,000,000 bytes/]
+];
+for (const [input, expected] of invalidJsonInputs) {
+  const run = spawnSync(process.execPath, jsonArgs, { encoding: 'utf8', input });
+  assert.equal(run.status, 1, run.stderr);
+  assert.equal(run.stdout, '');
+  assert.match(JSON.parse(run.stderr).error, expected);
+}
+const report = { command: 'npm run test:cli', passed: results.length, total: fixtures.length, missingFileExitCode: invalid.status, jsonStdinChecksPassed: 1 + invalidJsonInputs.length, results };
 await writeFile('results/cli.json', JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify(report, null, 2));

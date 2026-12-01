@@ -3,6 +3,7 @@
   "passed": 7,
   "total": 7,
   "missingFileExitCode": 1,
+  "jsonStdinChecksPassed": 4,
   "results": [
     {
       "command": "node cli.mjs announce fixtures/snippets/labels.html --json",

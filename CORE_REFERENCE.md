@@ -38,20 +38,22 @@ This returns `Quantity, edit text` followed by `Place order, button`. An error g
 
 ## Modules and integration
 
-- `core/announce.mjs`: shared DOM analysis for the browser and CLI. Exports `analyze(root)`, `tabOrder(root)`, `describeElement(element)`, `computeName(element)`, `computeDescription(element)`, and state/role helpers. The engine has no third-party runtime dependency. `dom-accessibility-api` is imported only by the comparison tests.
-- `core/sanitize.mjs`: `parseSafeFragment(html, document)` returns a detached allowlisted tree and removal warnings. Both CLI input and pasted HTML go through this function. Trusted bundled fixtures are the only HTML inserted into the live challenge.
-- `core/speech.mjs`: `Speaker` writes captions immediately, cancels earlier speech, and requests speech only after `activate()` is called by a user action. `setRate()` clamps the rate to 0.5–2.0. Only voices reporting `localService === true` are used; remote or unclassified voices are refused. Missing voices/API, exceptions, speech errors, or no start event leave readable captions. Muted speakers cannot be detected, so captions are always retained. The next reading checks the current voice list again.
-- `core/flow.mjs`: `PracticeFlow` owns `idle → broken → fixed → comparison`, timings, key counts, failure reasons, and restart. It has an injectable monotonic clock for deterministic tests.
-- `core/diff.mjs`: compares the actual fixture sources using a line-based longest common subsequence and returns changed lines with source line numbers.
+The browser loads `.js` modules. The original browser and core `.mjs` paths forward to them.
+
+- `core/announce.js`: shared DOM analysis for the browser and CLI. Exports `analyze(root)`, `tabOrder(root)`, `describeElement(element)`, `computeName(element)`, `computeDescription(element)`, and state/role helpers. The engine has no third-party runtime dependency. `dom-accessibility-api` is imported only by the comparison tests.
+- `core/sanitize.js`: `parseSafeFragment(html, document)` returns a detached allowlisted tree and removal warnings. Both CLI input and pasted HTML go through this function. Trusted bundled fixtures are the only HTML inserted into the live challenge.
+- `core/speech.js`: `Speaker` writes captions immediately, cancels earlier speech, and requests speech only after `activate()` is called by a user action. `setRate()` clamps the rate to 0.5–2.0 and restarts current speech at the new speed without logging a second caption. Only voices reporting `localService === true` are used; remote or unclassified voices are refused. Missing voices/API, exceptions, speech errors, or no start event leave readable captions. Muted speakers cannot be detected, so captions are always retained. The next reading checks the current voice list again.
+- `core/flow.js`: `PracticeFlow` owns `idle → broken → fixed → comparison`, timings, key counts, failure reasons, and restart. It has an injectable monotonic clock for deterministic tests.
+- `core/diff.js`: compares the actual fixture sources using a line-based longest common subsequence and returns changed lines with source line numbers.
 - `fixtures/broken.html` and `fixtures/fixed.html`: the same four-field task. Broken product selection and order activation are excluded from sequential keyboard navigation. The broken order control is a custom click-only element, and the inputs lack labels. The fixed version uses labels and native controls.
-- `demo.mjs` and `index.html`: minimal integration, captions, speed selection, dark challenge area, pasted-HTML analysis, and source-line comparison. Replace this presentation layer for the eventual product.
-- `cli.mjs`: local file input using jsdom without script execution or a resource loader. No AI service is used; remediation messages are fixed rules.
+- `demo.js` and `index.html`: minimal integration, captions, speed selection, dark challenge area, pasted-HTML analysis, and source-line comparison. Replace this presentation layer for the eventual product.
+- `cli.mjs`: local HTML file or JSON stdin input using jsdom without script execution or a resource loader. No AI service is used; remediation messages are fixed rules.
 
 Example embedding:
 
 ```js
-import { analyze, describeElement } from './core/announce.mjs';
-import { parseSafeFragment } from './core/sanitize.mjs';
+import { analyze, describeElement } from './core/announce.js';
+import { parseSafeFragment } from './core/sanitize.js';
 
 const { root, warnings } = parseSafeFragment(htmlString, document);
 const report = { ...analyze(root), warnings };

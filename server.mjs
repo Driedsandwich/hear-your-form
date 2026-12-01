@@ -15,7 +15,7 @@ export function makeServer() {
       const relative = pathname === '/' ? 'index.html' : pathname.slice(1);
       const path = resolve(root, relative);
       // Serve only demo sources and fixtures, never dependencies, logs or arbitrary files.
-      if (!path.startsWith(root + (root.endsWith(sep) ? '' : sep)) || !/^(index\.html|styles\.css|demo\.mjs|assets\/fonts\/DejaVuSans(?:-Bold|Mono)?\.ttf|core\/[a-z-]+\.mjs|fixtures\/(broken|fixed)\.html)$/.test(relative)) throw new Error('Not public');
+      if (!path.startsWith(root + (root.endsWith(sep) ? '' : sep)) || !/^(index\.html|styles\.css|demo\.m?js|assets\/fonts\/DejaVuSans(?:-Bold|Mono)?\.ttf|core\/[a-z-]+\.m?js|fixtures\/(broken|fixed)\.html)$/.test(relative)) throw new Error('Not public');
       const body = await readFile(path);
       res.writeHead(200, { 'Content-Type': types[extname(path)] || 'text/plain' });
       res.end(req.method === 'HEAD' ? undefined : body);

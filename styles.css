@@ -532,8 +532,7 @@ select {
 }
 
 .settings>p {
-  font-size:12px;
-  white-space:nowrap
+  font-size:12px
 }
 
 .limit {
