@@ -8,7 +8,7 @@ For students learning how to make web forms work with a keyboard.
 
 ## Try it
 
-Live demo: (link added at publish time)
+Live demo: https://driedsandwich.github.io/hear-your-form/
 
 Run this command from the repository root and open http://127.0.0.1:8000/.
 
