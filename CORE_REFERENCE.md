@@ -82,7 +82,7 @@ Elapsed time uses `performance.now()` and is reported in seconds to three decima
 
 ## Recorded commands and results
 
-The final aggregate command exited **0**. Its complete output is [results/all-tests.log](results/all-tests.log); the final structured reports are [names.json](results/names.json), [cli.json](results/cli.json), and [browser.json](results/browser.json). Earlier standalone logs retain their own run's timings. Environment versions are in [environment.json](results/environment.json).
+The final aggregate command exited **0**. Its complete output (`results/all-tests.log`), `results/browser.json` and some of the earlier logs named below are not included in this repository; the structured reports kept here are [names.json](results/names.json) and [cli.json](results/cli.json). Earlier standalone logs retain their own run's timings. Environment versions are in [environment.json](results/environment.json).
 
 ```sh
 CHROMIUM_EXECUTABLE_PATH=/path/to/chromium npm test
