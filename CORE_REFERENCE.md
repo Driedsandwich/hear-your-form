@@ -70,7 +70,20 @@ The bounded AccName-style precedence is valid `aria-labelledby` references, none
 
 Supported native semantics include headings, links with href, button, common input types and labels, select/options, textarea, image alt, and fieldset/legend. Explicit roles include button, link, textbox, searchbox, checkbox, radio, switch, combobox, listbox, slider, spinbutton, heading, img, group, radiogroup, menuitem variants, option, tab, treeitem, and several landmark/status roles. Recognizing a role does not implement its interaction pattern.
 
-Sequential order sorts positive tabindex values first, then zero/native stops in document order. Negative tabindex, disabled controls, disabled fieldset descendants except the first legend, hidden content and inert content are excluded. A named radio group contributes its checked member, or its first member as an approximation. `aria-hidden` alone does not remove a real keyboard stop. State text includes required, disabled, readonly, checked/mixed, expanded, pressed, selected, invalid, heading level and values. Password values are replaced by `protected`.
+Sequential order sorts positive tabindex values first, then zero/native stops
+in document order. Negative tabindex, disabled controls, hidden content and
+inert content are excluded. A disabled fieldset disables its form controls
+outside the first legend. Links and custom Tab stops still work, and the
+fieldset itself can receive focus if it has tabindex. Editing hosts are
+natural Tab stops. Nested editable elements require an explicit tabindex
+to become separate stops. A named radio group uses the form owner and name
+and contributes its checked member, or its first available member as an
+approximation. When reading HTML source with explicit radio form owners, the
+last checked attribute in each group supplies the initial selection.
+`aria-hidden` alone does not remove a real keyboard stop. State text
+includes required, disabled, readonly, checked/mixed, expanded, pressed,
+selected, invalid, heading level and values. Password values are replaced by
+`protected`.
 
 ## Exercise and measurements
 

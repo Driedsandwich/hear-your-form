@@ -5,6 +5,22 @@ const roles = new Set([...contentRoles, 'textbox', 'searchbox', 'combobox', 'lis
 const interactiveRoles = new Set(['button', 'link', 'checkbox', 'radio', 'switch', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option', 'tab', 'treeitem', 'textbox', 'searchbox', 'combobox', 'listbox', 'spinbutton', 'slider']);
 const nameRequiredRoles = new Set([...interactiveRoles, 'img']);
 
+function editableSetting(el) {
+  const value = el.getAttribute('contenteditable')?.toLowerCase();
+  if (value === 'false') return false;
+  if (value === '' || value === 'true' || value === 'plaintext-only') return true;
+}
+function isEditable(el) {
+  for (let node = el; node; node = node.parentElement) {
+    const setting = editableSetting(node);
+    if (setting !== undefined) return setting;
+  }
+  return false;
+}
+function isEditingHost(el) {
+  return editableSetting(el) === true && !isEditable(el.parentElement);
+}
+
 export function roleOf(el) {
   const explicit = (el.getAttribute('role') || '').split(/\s+/).find(role => roles.has(role));
   // Focusable elements cannot be made presentational by a presentation role.
@@ -27,7 +43,7 @@ export function roleOf(el) {
     if (type === 'search') return 'searchbox';
     return 'textbox'; // Includes password, as an explicitly documented training approximation.
   }
-  if (el.hasAttribute('contenteditable') && el.getAttribute('contenteditable') !== 'false') return 'textbox';
+  if (el.hasAttribute('tabindex') ? isEditable(el) : isEditingHost(el)) return 'textbox';
   return null;
 }
 
@@ -104,17 +120,12 @@ export function computeDescription(el) {
 }
 
 export function isDisabled(el) {
-  if (el.disabled) return true;
-  for (let parent = el.parentElement; parent; parent = parent.parentElement) {
-    if (parent.tagName === 'FIELDSET' && parent.disabled) {
-      const legend = [...parent.children].find(child => child.tagName === 'LEGEND');
-      if (!legend?.contains(el)) return true;
-    }
-  }
-  return false;
+  return el.matches(':disabled');
 }
 function nativeFocusable(el) {
-  return (['BUTTON', 'INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName) && el.type !== 'hidden') || (el.tagName === 'A' && el.hasAttribute('href')) || (el.hasAttribute('contenteditable') && el.getAttribute('contenteditable') !== 'false');
+  return (['BUTTON', 'INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName) && el.type !== 'hidden') ||
+    (el.tagName === 'A' && el.hasAttribute('href')) ||
+    isEditingHost(el);
 }
 function tabIndexOf(el) {
   const raw = el.getAttribute('tabindex');
@@ -125,13 +136,32 @@ function tabIndexOf(el) {
 function allElements(root) {
   return [...(root.nodeType === 1 ? [root] : []), ...root.querySelectorAll('*')];
 }
-export function tabOrder(root) {
-  let elements = allElements(root).filter(el => !isHiddenForKeyboard(el) && !isDisabled(el) && tabIndexOf(el) >= 0);
+function nativeChecked(el) { return Boolean(el.checked); }
+function isNamedRadio(el) { return el.tagName === 'INPUT' && el.type === 'radio' && el.name !== ''; }
+function checkedFromMarkup(all) {
+  const radios = all.filter(isNamedRadio);
+  if (!radios.some(radio => radio.hasAttribute('form'))) return nativeChecked;
+
+  // Some DOM implementations update checkedness using ancestor forms instead
+  // of form owners. For HTML source, use the last checked radio in each group.
+  const checkedByForm = new Map();
+  for (const radio of radios) {
+    if (!radio.defaultChecked) continue;
+    if (!checkedByForm.has(radio.form)) checkedByForm.set(radio.form, new Map());
+    checkedByForm.get(radio.form).set(radio.name, radio);
+  }
+  return el => isNamedRadio(el) ? checkedByForm.get(el.form)?.get(el.name) === el : nativeChecked(el);
+}
+export function tabOrder(root) { return orderedStops(root, nativeChecked); }
+function orderedStops(root, isChecked) {
+  // A fieldset can itself receive focus with tabindex even when it disables its controls.
+  let elements = allElements(root).filter(el =>
+    !isHiddenForKeyboard(el) && (el.tagName === 'FIELDSET' || !isDisabled(el)) && tabIndexOf(el) >= 0);
   // A named radio group is one stop: checked member, or first member in DOM order.
   elements = elements.filter(el => {
-    if (el.tagName !== 'INPUT' || el.type !== 'radio' || !el.name) return true;
-    const group = elements.filter(other => other.tagName === 'INPUT' && other.type === 'radio' && other.name === el.name && other.form === el.form);
-    return el === (group.find(other => other.checked) || group[0]);
+    if (!isNamedRadio(el)) return true;
+    const group = elements.filter(other => isNamedRadio(other) && other.name === el.name && other.form === el.form);
+    return el === (group.find(isChecked) || group[0]);
   });
   return elements.map((element, index) => ({ element, index, tabIndex: tabIndexOf(element) })).sort((a, b) => (a.tabIndex > 0 ? a.tabIndex : Infinity) - (b.tabIndex > 0 ? b.tabIndex : Infinity) || a.index - b.index).map(item => item.element);
 }
@@ -143,12 +173,13 @@ function isHiddenForKeyboard(el) {
   }
   return false;
 }
-export function statesOf(el) {
+export function statesOf(el) { return describeStates(el, nativeChecked); }
+function describeStates(el, isChecked) {
   const states = {};
   if (isDisabled(el) || el.getAttribute('aria-disabled') === 'true') states.disabled = true;
   if (el.required || el.getAttribute('aria-required') === 'true') states.required = true;
   if (el.readOnly || el.getAttribute('aria-readonly') === 'true') states.readonly = true;
-  if (['checkbox', 'radio'].includes(roleOf(el))) states.checked = el.getAttribute('aria-checked') ?? Boolean(el.checked);
+  if (['checkbox', 'radio'].includes(roleOf(el))) states.checked = el.getAttribute('aria-checked') ?? isChecked(el);
   for (const state of ['expanded', 'pressed', 'selected', 'invalid']) if (el.hasAttribute(`aria-${state}`)) states[state] = el.getAttribute(`aria-${state}`);
   if (roleOf(el) === 'heading') states.level = el.getAttribute('aria-level') || Number(el.tagName.slice(1)) || undefined;
   if (el.tagName === 'SELECT') states.value = [...el.selectedOptions].map(option => space(option.textContent)).join(', ');
@@ -158,8 +189,9 @@ export function statesOf(el) {
   return states;
 }
 const spokenRoles = { textbox: 'edit text', searchbox: 'search text', combobox: 'combo box', listbox: 'list box', spinbutton: 'spin button', img: 'image', radiogroup: 'radio group' };
-export function describeElement(el) {
-  const name = computeName(el), role = roleOf(el), description = computeDescription(el), states = statesOf(el);
+export function describeElement(el) { return describe(el, nativeChecked); }
+function describe(el, isChecked) {
+  const name = computeName(el), role = roleOf(el), description = computeDescription(el), states = describeStates(el, isChecked);
   const parts = [name, spokenRoles[role] || role || 'element'];
   for (const [key, value] of Object.entries(states)) {
     if (key === 'checked') parts.push(value === 'mixed' ? 'partially checked' : value === true || value === 'true' ? 'checked' : 'not checked');
@@ -180,11 +212,12 @@ function suggestion(el) {
   if (roleOf(el) === 'button') return 'Add visible action text inside a native <button>, or an aria-label for an icon-only button.';
   return 'Add meaningful visible text, aria-labelledby pointing to existing text, or aria-label.';
 }
-export function analyze(root) {
+export function analyze(root, { fromMarkup = false } = {}) {
   const all = allElements(root);
-  const ordered = tabOrder(root);
-  const elements = all.filter(el => roleOf(el) && !isHidden(el)).map(el => ({ ...identity(el, all.indexOf(el)), ...describeElement(el), tabbable: ordered.includes(el) }));
+  const isChecked = fromMarkup ? checkedFromMarkup(all) : nativeChecked;
+  const ordered = orderedStops(root, isChecked);
+  const elements = all.filter(el => roleOf(el) && !isHidden(el)).map(el => ({ ...identity(el, all.indexOf(el)), ...describe(el, isChecked), tabbable: ordered.includes(el) }));
   const unnamed = all.filter(el => !isHidden(el) && nameRequiredRoles.has(roleOf(el)) && !computeName(el)).map(el => ({ ...identity(el, all.indexOf(el)), role: roleOf(el), suggestion: suggestion(el) }));
-  const unreachable = all.filter(el => !isHidden(el) && !isDisabled(el) && interactiveRoles.has(roleOf(el)) && !ordered.includes(el) && !(el.tagName === 'INPUT' && el.type === 'radio' && el.name)).map(el => ({ ...identity(el, all.indexOf(el)), role: roleOf(el), suggestion: 'Prefer a native interactive element. A custom control needs keyboard focus and keyboard activation; adding tabindex alone is insufficient.' }));
-  return { schemaVersion: 1, sequence: ordered.map((el, index) => ({ order: index + 1, ...identity(el, all.indexOf(el)), tabIndex: tabIndexOf(el), ...describeElement(el) })), unnamed, unreachable, elements, limitations: ['Educational subset, not a browser accessibility tree or a real screen reader.', 'Only sequential Tab order in light DOM is modeled; composite widgets, Shadow DOM and iframes are unsupported.', 'CSS-generated text, layout-driven visibility and all AccName edge cases are not implemented.'] };
+  const unreachable = all.filter(el => !isHidden(el) && !isDisabled(el) && interactiveRoles.has(roleOf(el)) && !ordered.includes(el) && !isNamedRadio(el)).map(el => ({ ...identity(el, all.indexOf(el)), role: roleOf(el), suggestion: 'Prefer a native interactive element. A custom control needs keyboard focus and keyboard activation; adding tabindex alone is insufficient.' }));
+  return { schemaVersion: 1, sequence: ordered.map((el, index) => ({ order: index + 1, ...identity(el, all.indexOf(el)), tabIndex: tabIndexOf(el), ...describe(el, isChecked) })), unnamed, unreachable, elements, limitations: ['Educational subset, not a browser accessibility tree or a real screen reader.', 'Only sequential Tab order in light DOM is modeled; composite widgets, Shadow DOM and iframes are unsupported.', 'CSS-generated text, layout-driven visibility and all AccName edge cases are not implemented.'] };
 }

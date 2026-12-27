@@ -231,6 +231,58 @@ await run('Wrong fixed order reports a helpful error and can be corrected', asyn
   assert.equal((await page.evaluate(() => window.practiceSnapshot())).stage, 'comparison');
   await page.close();
 });
+await run('A stalled local form offers a retry and can be reloaded', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.clock.install();
+    const brokenForm = '**/fixtures/broken.html';
+    // Leave the first request pending until the user retries.
+    let requests = 0;
+    await page.route(brokenForm, route => {
+      if (++requests > 1) return route.continue();
+    });
+    const requested = page.waitForRequest(brokenForm);
+    await page.goto(origin, { waitUntil: 'commit' });
+    await requested;
+    assert.equal(await page.locator('#start').isDisabled(), true);
+    await page.clock.runFor(10_001);
+    await page.locator('#reload').waitFor({ timeout: 2000 });
+    assert.equal(await page.locator('#start').isDisabled(), true);
+    assert.match(await page.locator('#start-help').textContent(), /taking longer than expected/);
+    await enter(page, 'reload');
+    await page.locator('#start:enabled').waitFor();
+    assert.equal(requests, 2);
+    assert.equal(await id(page), 'start');
+  } finally {
+    await page.close();
+  }
+});
+await run('A late valid form can still start the exercise', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.clock.install();
+    let finishResponse;
+    const responseReady = new Promise(resolve => { finishResponse = resolve; });
+    await page.route('**/fixtures/fixed.html', async route => {
+      await responseReady;
+      await route.continue();
+    });
+    const requested = page.waitForRequest('**/fixtures/fixed.html');
+    await page.goto(origin, { waitUntil: 'commit' });
+    await requested;
+    await page.clock.runFor(10_001);
+    await page.locator('#reload').waitFor({ timeout: 2000 });
+    await page.locator('#reload').focus();
+    finishResponse();
+    await page.locator('#start:enabled').waitFor();
+    assert.equal(await page.locator('#reload').isVisible(), false);
+    assert.equal(await id(page), 'start');
+    await toFixed(page);
+    await completeFixed(page);
+  } finally {
+    await page.close();
+  }
+});
 await run('Timeout records a real failure; exiting cancels the active exercise', async () => {
   const page = await open(undefined, { mockClock: true });
   await enter(page, 'start');
@@ -270,6 +322,35 @@ await run('Paste empty, static, hostile, oversized and edited input has clear st
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   assert.equal(report.requests.length - before, 0);
   await page.close();
+});
+await run('A successful HTTP response with the wrong form keeps Start disabled', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.route('**/fixtures/fixed.html', route => route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<main><h1>Welcome</h1></main>',
+    }));
+    await page.goto(origin);
+    await page.waitForFunction(() =>
+      !document.querySelector('#start').disabled || !document.querySelector('#reload').hidden);
+    assert.equal(await page.locator('#start').isDisabled(), true, 'The fixed form is missing');
+    assert.equal(await page.locator('#reload').isVisible(), true);
+    await page.unroute('**/fixtures/fixed.html');
+    // Buttons submit by default. A valid replacement can omit type="submit".
+    const fixed = await readFile('fixtures/fixed.html', 'utf8');
+    await page.route('**/fixtures/fixed.html', route => route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: fixed.replace(' type="submit"', ''),
+    }));
+    await enter(page, 'reload');
+    await page.locator('#start:enabled').waitFor();
+    await toFixed(page);
+    await completeFixed(page);
+  } finally {
+    await page.close();
+  }
 });
 await run('Missing local form disables Start with an actionable reason; reload recovers', async () => {
   const page = await browser.newPage();

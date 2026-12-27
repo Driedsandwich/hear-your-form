@@ -1,7 +1,7 @@
 /** Parse only in an inert template, then construct an allowlisted, detached tree. */
 const tags = new Set(['div', 'span', 'p', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'a', 'button', 'input', 'label', 'select', 'option', 'optgroup', 'textarea', 'img', 'fieldset', 'legend', 'form', 'section', 'main', 'nav', 'ul', 'ol', 'li', 'strong', 'em']);
 const dropped = new Set(['script', 'style', 'iframe', 'object', 'embed', 'template', 'svg', 'math', 'noscript']);
-const attributes = new Set(['id', 'for', 'role', 'type', 'name', 'value', 'title', 'alt', 'tabindex', 'disabled', 'required', 'readonly', 'checked', 'selected', 'multiple', 'size', 'min', 'max', 'step', 'hidden', 'inert', 'contenteditable', 'placeholder', 'lang', 'dir']);
+const attributes = new Set(['id', 'for', 'form', 'role', 'type', 'name', 'value', 'title', 'alt', 'tabindex', 'disabled', 'required', 'readonly', 'checked', 'selected', 'multiple', 'size', 'min', 'max', 'step', 'hidden', 'inert', 'contenteditable', 'placeholder', 'lang', 'dir']);
 const aria = new Set(['aria-label', 'aria-labelledby', 'aria-describedby', 'aria-description', 'aria-hidden', 'aria-disabled', 'aria-required', 'aria-readonly', 'aria-checked', 'aria-expanded', 'aria-pressed', 'aria-selected', 'aria-invalid', 'aria-level', 'aria-valuetext', 'aria-valuenow']);
 export function parseSafeFragment(html, document) {
   if (html.length > 100_000) throw new Error('HTML must be at most 100,000 characters.');

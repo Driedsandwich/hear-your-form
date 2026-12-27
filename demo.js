@@ -10,7 +10,8 @@ const challenge = $('#challenge');
 let flow = new PracticeFlow();
 const speaker = new Speaker({ caption: $('#caption'), status: $('#speech-status') });
 let fragments, analysis = null, readIndex = 0, soundOn = true, lastControl = null;
-let reports;
+let reports, formLoad;
+const orderValues = [['product', 'notebook'], ['quantity', '2'], ['customer', 'Alex']];
 
 function speak(text, { snippet = false } = {}) {
   speaker.active = soundOn;
@@ -105,8 +106,7 @@ function renderStage() {
 }
 function submitOrder() {
   if (!['broken', 'fixed'].includes(flow.stage)) return;
-  const entries = [['product', 'notebook'], ['quantity', '2'], ['customer', 'Alex']];
-  const wrong = entries.find(([id, value]) => $(`#${id}`).value.trim() !== value);
+  const wrong = orderValues.find(([id, value]) => $(`#${id}`).value.trim() !== value);
   if (wrong) {
     const message = 'Order not complete. Choose Notebook, enter quantity 2 and customer name Alex, then place the order.';
     $(`#${wrong[0]}`).focus({ preventScroll: true });
@@ -230,7 +230,7 @@ $('#analyze').addEventListener('click', () => {
   clearSnippet();
   try {
     const { root, warnings } = parseSafeFragment($('#html-input').value, document);
-    analysis = { ...analyze(root), warnings };
+    analysis = { ...analyze(root, { fromMarkup: true }), warnings };
     $('#analysis-output').textContent = JSON.stringify(analysis, null, 2);
     $('#analysis-status').textContent = analysis.sequence.length
       ? `${analysis.sequence.length} keyboard ${analysis.sequence.length === 1 ? 'stop' : 'stops'} found. ${analysis.unnamed.length} unnamed ${analysis.unnamed.length === 1 ? 'control' : 'controls'}. ${analysis.unreachable.length} controls outside the Tab order.`
@@ -268,31 +268,80 @@ $('#next').addEventListener('click', () => {
 $('#previous-stop').addEventListener('click', () => {
   if (analysis?.sequence.length) readStop((readIndex - 1 + analysis.sequence.length) % analysis.sequence.length);
 });
+function reportForForm(name, source) {
+  const { root } = parseSafeFragment(source, document);
+  const form = root.querySelector('#order-form');
+  const order = root.querySelector('#place-order');
+  const missingControls = () => new Error(`Missing controls in the ${name} form.`);
+  if (form?.tagName !== 'FORM' || !order) throw missingControls();
+  for (const [id, value] of orderValues) {
+    const control = root.querySelector(`#${id}`);
+    if (!control?.matches(id === 'product' ? 'select' : 'input, select, textarea')) throw missingControls();
+    const copy = control.cloneNode(true);
+    copy.value = value;
+    if (copy.value !== value) throw missingControls();
+  }
+  const report = analyze(root, { fromMarkup: true });
+  if (name === 'fixed') {
+    const requiredIds = [...orderValues.map(([id]) => id), order.id];
+    const stops = report.sequence.map(stop => stop.id);
+    if (order.form !== form || !['submit', 'image'].includes(order.type) ||
+        !requiredIds.every(id => stops.includes(id))) throw missingControls();
+  }
+  return report;
+}
 async function loadForms() {
-  $('#start').disabled = true;
-  $('#reload').hidden = true;
-  $('#start-help').textContent = 'Loading the two local forms…';
+  formLoad?.abort();
+  const controller = new AbortController();
+  formLoad = controller;
+  const startButton = $('#start');
+  const reloadButton = $('#reload');
+  const help = $('#start-help');
+  const status = $('#intro-status');
+  const retryHadFocus = document.activeElement === reloadButton;
+  const restoreFocus = target => {
+    if (document.activeElement === reloadButton || (retryHadFocus && document.activeElement === document.body)) {
+      target.focus();
+    }
+  };
+  startButton.disabled = true;
+  reloadButton.hidden = true;
+  help.textContent = 'Loading the two local forms…';
+  status.textContent = '';
+  const timeout = setTimeout(() => {
+    help.textContent = 'The local forms are taking longer than expected. Reload the local forms to try again.';
+    status.textContent = 'Still loading the local forms.';
+    reloadButton.hidden = false;
+    restoreFocus(reloadButton);
+  }, 10_000);
   try {
     const sources = await Promise.all(['broken', 'fixed'].map(async name => {
-      const response = await fetch(new URL(`./fixtures/${name}.html`, import.meta.url));
+      const response = await fetch(new URL(`./fixtures/${name}.html`, import.meta.url), { signal: controller.signal });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.text();
     }));
-    fragments = { broken: sources[0], fixed: sources[1] };
-    reports = Object.fromEntries(Object.entries(fragments).map(([name, source]) => [name, analyze(parseSafeFragment(source, document).root)]));
-    $('#start').disabled = false;
-    $('#start-help').textContent = 'No local voice? The exercise still works. Captions show every line. You can change sound and speed below before starting.';
+    if (controller.signal.aborted) return;
+    const loaded = { broken: sources[0], fixed: sources[1] };
+    const loadedReports = Object.fromEntries(Object.entries(loaded).map(([name, source]) => [name, reportForForm(name, source)]));
+    fragments = loaded;
+    reports = loadedReports;
+    startButton.disabled = false;
+    help.textContent = 'No local voice? The exercise still works. Captions show every line. You can change sound and speed below before starting.';
+    status.textContent = '';
+    restoreFocus(startButton);
+    reloadButton.hidden = true;
   } catch {
-    $('#start-help').textContent = 'The local forms did not load. Start the local server, then reload the forms to enable Start.';
-    $('#intro-status').textContent = 'The exercise is not ready. Reload the local forms to try again.';
-    $('#reload').hidden = false;
+    if (controller.signal.aborted) return;
+    controller.abort();
+    help.textContent = 'The local forms did not load. Start the local server, then reload the forms to enable Start.';
+    status.textContent = 'The exercise is not ready. Reload the local forms to try again.';
+    reloadButton.hidden = false;
+    restoreFocus(reloadButton);
+  } finally {
+    clearTimeout(timeout);
   }
 }
-$('#reload').addEventListener('click', async () => {
-  $('#intro-status').textContent = '';
-  await loadForms();
-  if (fragments) $('#start').focus();
-});
+$('#reload').addEventListener('click', loadForms);
 await loadForms();
 // Read-only inspection; no storage, input injection, or external I/O.
 Object.defineProperty(window, 'practiceSnapshot', { value: () => ({ ...flow.snapshot(), captions: [...speaker.history] }) });
