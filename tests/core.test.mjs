@@ -16,6 +16,22 @@ test('fieldset disabled excludes descendants except first legend; radio groups u
   const doc = documentFor('<fieldset disabled><legend><input id="legend"></legend><input id="disabled"></fieldset><input id="a" type="radio" name="g"><input id="b" type="radio" name="g" checked><input id="c" type="radio" name="h"><input id="d" type="radio" name="h">');
   assert.deepEqual(tabOrder(doc).map(el => el.id), ['legend', 'b', 'c']);
 });
+test('disabled fieldsets leave links and custom Tab stops enabled', () => {
+  const { root } = parseSafeFragment(`
+    <fieldset id="fieldset" disabled tabindex="0">
+      <legend><button id="legend">Legend action</button></legend>
+      <button id="save">Save</button>
+      <a id="help" href="#help">Help</a>
+      <div id="preview" role="button" tabindex="0">Preview</div>
+    </fieldset>
+  `, documentFor(''));
+  const { sequence, elements } = analyze(root);
+  assert.deepEqual(sequence.map(({ id }) => id), ['fieldset', 'legend', 'help', 'preview']);
+  assert.equal(elements.find(({ id }) => id === 'fieldset').states.disabled, true);
+  assert.equal(elements.find(({ id }) => id === 'save').states.disabled, true);
+  assert.equal(elements.find(({ id }) => id === 'help').states.disabled, undefined);
+  assert.equal(elements.find(({ id }) => id === 'preview').states.disabled, undefined);
+});
 test('aria-hidden is still a physical tab stop, whereas inert is not', () => {
   const doc = documentFor('<button id="a" aria-hidden="true">Hidden from AT</button><div inert><button id="b">Inert</button></div>');
   assert.deepEqual(tabOrder(doc).map(el => el.id), ['a']);
@@ -26,6 +42,29 @@ test('custom control requires both focus and behavior; static content is separat
   assert.deepEqual(report.unreachable.map(el => el.id), ['custom']);
   assert.deepEqual(report.unnamed.map(el => el.id), ['blank']);
   assert.equal(report.elements.filter(el => !el.tabbable).length, 3);
+});
+test('only editing hosts and explicitly tabbable nested editors are Tab stops', () => {
+  const { root } = parseSafeFragment(`
+    <div id="editor" contenteditable="TRUE" aria-label="Editor">
+      <div id="nested" contenteditable="true">Nested</div>
+      <div id="tabbable" contenteditable="true" tabindex="0" aria-label="Tabbable editor"></div>
+      <p id="inherited" tabindex="0" aria-label="Inherited editor"></p>
+      <p id="invalid-inherited" contenteditable="yes" tabindex="0" aria-label="Inherited after invalid value"></p>
+      <div contenteditable="false">
+        <div id="island" contenteditable="" aria-label="Separate editor"></div>
+      </div>
+    </div>
+    <div id="locked" contenteditable="FALSE">Locked</div>
+    <div id="invalid" contenteditable="yes">Invalid</div>
+    <div id="plain" contenteditable="plaintext-only" aria-label="Plain text editor"></div>
+  `, documentFor(''));
+  const { sequence, unnamed, unreachable } = analyze(root);
+  assert.deepEqual(sequence.map(({ id, role }) => [id, role]), [
+    ['editor', 'textbox'], ['tabbable', 'textbox'], ['inherited', 'textbox'],
+    ['invalid-inherited', 'textbox'], ['island', 'textbox'], ['plain', 'textbox']
+  ]);
+  assert.deepEqual(unnamed, []);
+  assert.deepEqual(unreachable, []);
 });
 test('state output protects password values and reports mixed and disabled state', () => {
   const doc = documentFor('<input id="p" type="password" aria-label="Password" value="private"><div id="c" role="checkbox" aria-label="All" aria-checked="mixed" aria-disabled="true"></div>');
@@ -41,6 +80,32 @@ test('sanitizer drops executable content, URLs and handlers, preserves names', (
   assert.deepEqual(analyze(root).sequence.map(item => item.name), ['Name', 'Go']);
   assert.ok(warnings.length >= 5);
   assert.equal(doc.defaultView.PWNED, undefined);
+});
+test('same-name radios associated with different forms keep both Tab stops', () => {
+  const { root } = parseSafeFragment(`
+    <form id="shipping"></form>
+    <form id="billing"></form>
+    <input type="radio" id="delivery" name="method" form="shipping" checked aria-label="Delivery">
+    <input type="radio" id="invoice" name="method" form="billing" checked aria-label="Invoice">
+    <input type="radio" id="pickup" name="method" form="shipping" aria-label="Pickup">
+  `, documentFor(''));
+  const { sequence } = analyze(root);
+  assert.deepEqual(sequence.map(({ id }) => id), ['delivery', 'invoice']);
+});
+test('radio selection from markup follows form owners across container boundaries', () => {
+  const { root } = parseSafeFragment(`
+    <form id="billing"></form>
+    <form id="shipping">
+      <input type="radio" id="delivery" name="method" checked aria-label="Delivery">
+      <input type="radio" id="invoice" name="method" form="billing" checked aria-label="Invoice">
+    </form>
+    <input type="radio" id="receipt" name="method" form="billing" checked aria-label="Receipt">
+  `, documentFor(''));
+  const { sequence, elements } = analyze(root, { fromMarkup: true });
+  assert.deepEqual(sequence.map(({ id }) => id), ['delivery', 'receipt']);
+  assert.deepEqual(elements.filter(({ role }) => role === 'radio').map(({ id, states }) => [id, states.checked]), [
+    ['delivery', true], ['invoice', false], ['receipt', true]
+  ]);
 });
 test('sanitizer rejects oversized or very deep inputs', () => {
   const doc = documentFor('');

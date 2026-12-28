@@ -27,7 +27,7 @@ try {
   const dom = new JSDOM(''); // No script execution and no resource loader.
   try {
     const { root, warnings } = parseSafeFragment(html, dom.window.document);
-    process.stdout.write(JSON.stringify({ ...analyze(root), warnings }, null, 2) + '\n');
+    process.stdout.write(JSON.stringify({ ...analyze(root, { fromMarkup: true }), warnings }, null, 2) + '\n');
   } finally {
     dom.window.close();
   }

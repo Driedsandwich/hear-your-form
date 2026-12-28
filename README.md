@@ -18,6 +18,9 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 To publish, serve the repository root as static files. The app works at the
 site root or a sub-path and needs no build step, Node server, or npm packages.
+If either local form fails to load or is missing required controls, use
+**Reload the local forms**. That button also appears after 10 seconds of
+loading, while Start becomes available if the current load succeeds.
 
 ## Test
 
