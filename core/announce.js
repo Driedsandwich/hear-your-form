@@ -120,7 +120,15 @@ export function computeDescription(el) {
 }
 
 export function isDisabled(el) {
-  return el.matches(':disabled');
+  if (el.matches(':disabled')) return true;
+  if (el.tagName !== 'OPTION' && el.tagName !== 'OPTGROUP') return false;
+  // jsdom does not match inherited fieldset disabledness on options and optgroups.
+  for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+    if (parent.tagName !== 'FIELDSET' || !parent.disabled) continue;
+    const legend = [...parent.children].find(child => child.tagName === 'LEGEND');
+    if (!legend?.contains(el)) return true;
+  }
+  return false;
 }
 function nativeFocusable(el) {
   return (['BUTTON', 'INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName) && el.type !== 'hidden') ||
