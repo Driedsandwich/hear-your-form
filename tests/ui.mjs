@@ -323,6 +323,25 @@ await run('Paste empty, static, hostile, oversized and edited input has clear st
   assert.equal(report.requests.length - before, 0);
   await page.close();
 });
+await run('A local form with surrounding whitespace in a valid option can still start', async () => {
+  const page = await browser.newPage();
+  try {
+    const fixed = await readFile('fixtures/fixed.html', 'utf8');
+    await page.route('**/fixtures/fixed.html', route => route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: fixed.replace('value="notebook"', 'value="　notebook "'),
+    }));
+    await page.goto(origin);
+    await page.waitForFunction(() =>
+      !document.querySelector('#start').disabled || !document.querySelector('#reload').hidden);
+    assert.equal(await page.locator('#start').isEnabled(), true, 'The order accepts the option after trimming its value');
+    await toFixed(page);
+    await completeFixed(page);
+  } finally {
+    await page.close();
+  }
+});
 await run('A successful HTTP response with the wrong form keeps Start disabled', async () => {
   const page = await browser.newPage();
   try {

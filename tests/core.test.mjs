@@ -32,6 +32,27 @@ test('disabled fieldsets leave links and custom Tab stops enabled', () => {
   assert.equal(elements.find(({ id }) => id === 'help').states.disabled, undefined);
   assert.equal(elements.find(({ id }) => id === 'preview').states.disabled, undefined);
 });
+test('options in a disabled fieldset are excluded from the Tab order', () => {
+  const { root } = parseSafeFragment(`
+    <fieldset disabled>
+      <legend>
+        <select aria-label="Available">
+          <option id="available" role="option">Available</option>
+        </select>
+      </legend>
+      <select aria-label="Unavailable">
+        <optgroup id="group" role="group" label="Unavailable">
+          <option id="option" role="option" tabindex="0">Unavailable</option>
+        </optgroup>
+      </select>
+    </fieldset>
+  `, documentFor(''));
+  const { sequence, elements } = analyze(root, { fromMarkup: true });
+  assert.deepEqual(sequence.map(({ name }) => name), ['Available']);
+  assert.equal(elements.find(({ id }) => id === 'available').states.disabled, undefined);
+  assert.equal(elements.find(({ id }) => id === 'group').states.disabled, true);
+  assert.equal(elements.find(({ id }) => id === 'option').states.disabled, true);
+});
 test('aria-hidden is still a physical tab stop, whereas inert is not', () => {
   const doc = documentFor('<button id="a" aria-hidden="true">Hidden from AT</button><div inert><button id="b">Inert</button></div>');
   assert.deepEqual(tabOrder(doc).map(el => el.id), ['a']);

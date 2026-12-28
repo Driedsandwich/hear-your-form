@@ -277,6 +277,10 @@ function reportForForm(name, source) {
   for (const [id, value] of orderValues) {
     const control = root.querySelector(`#${id}`);
     if (!control?.matches(id === 'product' ? 'select' : 'input, select, textarea')) throw missingControls();
+    if (control.tagName === 'SELECT') {
+      if (![...control.options].some(option => option.value.trim() === value)) throw missingControls();
+      continue;
+    }
     const copy = control.cloneNode(true);
     copy.value = value;
     if (copy.value !== value) throw missingControls();
