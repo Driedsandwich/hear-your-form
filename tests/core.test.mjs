@@ -53,6 +53,19 @@ test('options in a disabled fieldset are excluded from the Tab order', () => {
   assert.equal(elements.find(({ id }) => id === 'group').states.disabled, true);
   assert.equal(elements.find(({ id }) => id === 'option').states.disabled, true);
 });
+test('a select in an inner legend still inherits disabledness from the outer fieldset', () => {
+  const { root } = parseSafeFragment(`
+    <fieldset disabled>
+      <fieldset disabled><legend>
+        <label>Unavailable product <select id="blocked"><option>Notebook</option></select></label>
+      </legend></fieldset>
+    </fieldset>
+    <button id="after">Continue</button>
+  `, documentFor(''));
+  const { sequence, elements } = analyze(root, { fromMarkup: true });
+  assert.deepEqual(sequence.map(({ id }) => id), ['after']);
+  assert.equal(elements.find(({ id }) => id === 'blocked').states.disabled, true);
+});
 test('aria-hidden is still a physical tab stop, whereas inert is not', () => {
   const doc = documentFor('<button id="a" aria-hidden="true">Hidden from AT</button><div inert><button id="b">Inert</button></div>');
   assert.deepEqual(tabOrder(doc).map(el => el.id), ['a']);

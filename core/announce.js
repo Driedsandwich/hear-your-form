@@ -121,8 +121,8 @@ export function computeDescription(el) {
 
 export function isDisabled(el) {
   if (el.matches(':disabled')) return true;
-  if (el.tagName !== 'OPTION' && el.tagName !== 'OPTGROUP') return false;
-  // jsdom does not match inherited fieldset disabledness on options and optgroups.
+  if (el.tagName !== 'OPTION' && el.tagName !== 'OPTGROUP' && el.tagName !== 'SELECT') return false;
+  // jsdom can miss inherited fieldset disabledness on options, optgroups and selects in nested legends.
   for (let parent = el.parentElement; parent; parent = parent.parentElement) {
     if (parent.tagName !== 'FIELDSET' || !parent.disabled) continue;
     const legend = [...parent.children].find(child => child.tagName === 'LEGEND');
